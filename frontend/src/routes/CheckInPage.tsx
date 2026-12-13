@@ -75,6 +75,14 @@ export function CheckInPage() {
   }, [soundEnabled]);
 
   useEffect(() => {
+    return () => {
+      if (scannerRef.current?.isScanning) {
+        scannerRef.current.stop().catch(() => {});
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     const onOnline = () => {
       setOnline(true);
       toast.success('Back online — ready to sync scans');
@@ -170,8 +178,13 @@ export function CheckInPage() {
 
   const toggleCamera = async () => {
     if (cameraActive) {
-      if (scannerRef.current?.isScanning) {
-        await scannerRef.current.stop();
+      try {
+        if (scannerRef.current?.isScanning) {
+          await scannerRef.current.stop();
+        }
+        scannerRef.current?.clear();
+      } catch {
+        // Ignore cleanup errors when stopping scanner
       }
       setCameraActive(false);
       return;
@@ -182,27 +195,44 @@ export function CheckInPage() {
       return;
     }
 
+    if (!navigator.mediaDevices?.getUserMedia) {
+      toast.error('Camera API requires HTTPS or localhost — use manual token paste below');
+      return;
+    }
+
     try {
+      setCameraActive(true);
       const scanner = new Html5Qrcode('tf-qr-reader');
       scannerRef.current = scanner;
-      setCameraActive(true);
-      await scanner.start(
-        { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 220, height: 220 } },
-        (decodedText) => {
-          const now = Date.now();
-          // Debounce same QR code for 2.5s so holding it in front of the lens doesn't double-fire
-          if (lastScanRef.current.token === decodedText && now - lastScanRef.current.at < 2500) {
-            return;
-          }
-          lastScanRef.current = { token: decodedText, at: now };
-          processToken(decodedText);
-        },
-        () => {},
-      );
+
+      const onSuccess = (decodedText: string) => {
+        const now = Date.now();
+        // Debounce same QR code for 2.5s so holding it in front of the lens doesn't double-fire
+        if (lastScanRef.current.token === decodedText && now - lastScanRef.current.at < 2500) {
+          return;
+        }
+        lastScanRef.current = { token: decodedText, at: now };
+        processToken(decodedText);
+      };
+
+      const scanConfig = { fps: 10, qrbox: { width: 220, height: 220 } };
+
+      try {
+        await scanner.start({ facingMode: 'environment' }, scanConfig, onSuccess, () => {});
+      } catch (envErr: any) {
+        // Laptops/desktops without a rear camera often reject facingMode: 'environment'
+        if (envErr?.name === 'NotAllowedError') throw envErr;
+        const cameras = await Html5Qrcode.getCameras();
+        if (!cameras.length) throw envErr;
+        await scanner.start(cameras[0].id, scanConfig, onSuccess, () => {});
+      }
     } catch (err: any) {
       setCameraActive(false);
-      toast.error(err?.message || 'Camera unavailable — use manual token paste below');
+      const msg =
+        err?.name === 'NotAllowedError'
+          ? 'Camera permission denied — allow camera access in browser settings'
+          : err?.message || 'Camera unavailable — use manual token paste below';
+      toast.error(msg);
     }
   };
 
@@ -437,18 +467,15 @@ export function CheckInPage() {
         </div>
       )}
 
-      <AnimatePresence>
-        {cameraActive && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="overflow-hidden rounded-2xl border border-violet-200 bg-white p-4 shadow-sm"
-          >
-            <div id="tf-qr-reader" className="mx-auto max-w-sm overflow-hidden rounded-xl" />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div
+        className={
+          cameraActive
+            ? 'overflow-hidden rounded-2xl border border-violet-200 bg-white p-4 shadow-sm'
+            : 'hidden'
+        }
+      >
+        <div id="tf-qr-reader" className="mx-auto max-w-sm overflow-hidden rounded-xl" />
+      </div>
 
       <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
         <h3 className="text-base font-bold text-slate-900 mb-3">Manual QR Token Entry</h3>

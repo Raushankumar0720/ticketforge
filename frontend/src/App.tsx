@@ -16,7 +16,7 @@ import {
   RefundPolicyPage,
   TermsPage,
 } from './routes/LegalPages';
-import { getStoredUser } from './services/api';
+import { API_BASE, getStoredUser } from './services/api';
 import { ThemeProvider, useTheme } from './utils/theme';
 
 const DashboardPage = lazy(() =>
@@ -115,6 +115,11 @@ function ThemedToaster() {
 }
 
 export function App() {
+  useEffect(() => {
+    // Wake Render free-tier backend early in the background without blocking UI
+    fetch(`${API_BASE}/health`).catch(() => {});
+  }, []);
+
   return (
     <ThemeProvider>
       <BrowserRouter>
