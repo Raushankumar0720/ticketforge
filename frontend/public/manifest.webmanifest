@@ -1,0 +1,10 @@
+{
+  "name": "TicketForge",
+  "short_name": "TicketForge",
+  "description": "Sell tickets, get paid every morning, and run your gate with zero internet.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": []
+}

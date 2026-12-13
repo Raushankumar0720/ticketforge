@@ -1,0 +1,244 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowDown,
+  ArrowRight,
+  ChevronDown,
+  FileSpreadsheet,
+  QrCode,
+  ShieldCheck,
+  Sparkles,
+  Users,
+  WifiOff,
+} from 'lucide-react';
+import { motion } from 'motion/react';
+import { getStoredUser } from '../services/api';
+
+const BENEFITS = [
+  {
+    icon: ShieldCheck,
+    title: 'Zero Overselling',
+    desc: 'Database row locks stop double-bookings even when 500 students buy at once.',
+  },
+  {
+    icon: WifiOff,
+    title: 'Works Without Wi-Fi',
+    desc: 'Scan and verify QR passes offline at the gate; syncs automatically later.',
+  },
+  {
+    icon: FileSpreadsheet,
+    title: '1-Click Audit Export',
+    desc: 'Track live revenue, gate volunteer counts, and export clean Excel sheets.',
+  },
+];
+
+const FAQS = [
+  {
+    q: 'What if venue Wi-Fi drops at the gate?',
+    a: 'Volunteers cache the ticket list once before doors open. QR scanning keeps working offline.',
+  },
+  {
+    q: 'Can someone reuse a screenshot of a QR code?',
+    a: 'No. The first scan admits the guest; every repeat scan flashes a red DUPLICATE alert.',
+  },
+  {
+    q: 'Does it cost anything to set up?',
+    a: '₹0 setup and ₹0 for free events. Paid tickets only carry standard Razorpay gateway fees.',
+  },
+];
+
+export function LandingPage() {
+  const user = getStoredUser();
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const primaryHref = user ? (user.role === 'volunteer' ? '/gate' : '/dashboard') : '/auth';
+  const primaryLabel = user
+    ? user.role === 'volunteer'
+      ? 'Open Gate Scanner'
+      : 'Go to Dashboard'
+    : 'Create Event Free';
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22 }}
+      className="mx-auto max-w-6xl px-4 py-8 sm:py-10 space-y-10"
+    >
+      {/* Split Hero — Understood in 3 Seconds */}
+      <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-7 sm:p-12 shadow-sm">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 right-0 h-96 w-96 rounded-full bg-violet-500/10 blur-3xl"
+        />
+
+        <div className="relative grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+          {/* Left Copy */}
+          <div className="lg:col-span-6 space-y-5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
+              <Sparkles size={13} /> For College Fests, Workshops &amp; Live Events
+            </span>
+
+            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.08]">
+              Sell tickets online.{' '}
+              <span className="text-violet-600">Scan offline</span> at the gate.
+            </h1>
+
+            <p className="text-base text-slate-600 leading-relaxed max-w-md">
+              Launch your ticket page in 60 seconds. Accept UPI &amp; cards via Razorpay and check in guests even
+              without internet.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                to={primaryHref}
+                className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-violet-600/20 transition hover:bg-violet-500"
+              >
+                {primaryLabel} <ArrowRight size={16} />
+              </Link>
+              <Link
+                to="/lookup"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                Find My Ticket
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4 border-t border-slate-100 pt-5 max-w-md">
+              <div>
+                <div className="text-lg font-extrabold text-slate-900">0%</div>
+                <div className="text-xs text-slate-500">Oversell risk</div>
+              </div>
+              <div>
+                <div className="text-lg font-extrabold text-slate-900">Offline</div>
+                <div className="text-xs text-slate-500">Gate scanner</div>
+              </div>
+              <div>
+                <div className="text-lg font-extrabold text-slate-900">₹0</div>
+                <div className="text-xs text-slate-500">Setup fee</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Visual 3-Step Flow */}
+          <div className="lg:col-span-6">
+            <div className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-slate-50/80 p-4 sm:p-5 shadow-xl shadow-slate-200/50">
+              <div className="rounded-xl border border-slate-200 bg-white p-3.5 flex items-center justify-between">
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-violet-600">
+                    1. Publish Event
+                  </div>
+                  <div className="text-sm font-bold text-slate-900 mt-0.5">Synapse Fest 2026</div>
+                </div>
+                <span className="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-bold text-white">
+                  ₹299 · Buy
+                </span>
+              </div>
+
+              <div className="flex justify-center py-1.5 text-slate-300">
+                <ArrowDown size={16} />
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-white p-3.5 flex items-center gap-3.5">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white">
+                  <QrCode size={24} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    2. Instant QR Pass
+                  </div>
+                  <div className="text-sm font-bold text-slate-900 truncate">Rohan Verma · VIP Pass</div>
+                </div>
+                <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                  Paid
+                </span>
+              </div>
+
+              <div className="flex justify-center py-1.5 text-slate-300">
+                <ArrowDown size={16} />
+              </div>
+
+              <div className="rounded-xl border-2 border-emerald-500 bg-emerald-50 p-3.5 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-600 text-white">
+                    <ShieldCheck size={18} />
+                  </div>
+                  <div>
+                    <div className="text-xs font-extrabold text-emerald-950">3. ADMITTED AT GATE</div>
+                    <div className="text-[11px] text-emerald-800">Verified offline · No duplicates</div>
+                  </div>
+                </div>
+                <span className="text-xs font-extrabold text-emerald-700 tabular-nums">342 / 400</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3 Punchy Benefits */}
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {BENEFITS.map(({ icon: Icon, title, desc }) => (
+          <div
+            key={title}
+            className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600 border border-violet-100">
+              <Icon size={20} />
+            </div>
+            <h2 className="mt-4 text-base font-bold text-slate-900">{title}</h2>
+            <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">{desc}</p>
+          </div>
+        ))}
+      </section>
+
+      {/* Compact FAQ */}
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-sm space-y-3">
+        <div className="flex items-center justify-between mb-1">
+          <h2 className="text-lg font-bold text-slate-900">Quick Answers</h2>
+          <Link to="/pricing" className="text-xs font-semibold text-violet-600 hover:underline">
+            See pricing &amp; calculator →
+          </Link>
+        </div>
+        {FAQS.map((item, idx) => {
+          const isOpen = openFaq === idx;
+          return (
+            <div key={item.q} className="rounded-xl border border-slate-200/80 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setOpenFaq(isOpen ? null : idx)}
+                className="flex w-full items-center justify-between gap-3 bg-slate-50/60 px-4 py-3 text-left text-sm font-semibold text-slate-900 hover:bg-slate-50"
+              >
+                <span>{item.q}</span>
+                <ChevronDown size={16} className={`shrink-0 text-slate-400 transition ${isOpen ? 'rotate-180' : ''}`} />
+              </button>
+              {isOpen && <div className="px-4 py-3 text-xs sm:text-sm text-slate-600 bg-white">{item.a}</div>}
+            </div>
+          );
+        })}
+      </section>
+
+      {/* Final Action Band */}
+      <section className="rounded-3xl bg-gradient-to-r from-violet-600 to-indigo-600 p-7 sm:p-9 text-white shadow-sm flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-100">
+            <Users size={14} /> Built for fast campus &amp; community launches
+          </div>
+          <h2 className="mt-1 text-xl sm:text-2xl font-extrabold">Ready to host your next event?</h2>
+        </div>
+        <div className="flex flex-wrap gap-3 shrink-0">
+          <Link
+            to={primaryHref}
+            className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-violet-700 hover:bg-violet-50"
+          >
+            {primaryLabel} <ArrowRight size={15} />
+          </Link>
+          <Link
+            to="/pricing"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/20"
+          >
+            Pricing
+          </Link>
+        </div>
+      </section>
+    </motion.div>
+  );
+}

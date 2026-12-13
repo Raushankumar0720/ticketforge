@@ -1,0 +1,129 @@
+import { Link, useLocation } from 'react-router-dom';
+import { ShieldCheck, Ticket } from 'lucide-react';
+import { getStoredUser } from '../services/api';
+
+export function Footer() {
+  useLocation(); // Re-read auth state on route changes
+  const user = getStoredUser();
+  return (
+    <footer className="mt-16 border-t border-slate-200/80 bg-white">
+      <div className="mx-auto max-w-6xl px-4 py-12">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+          {/* Brand Column */}
+          <div className="md:col-span-5 space-y-4">
+            <Link to="/" className="inline-flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-slate-900">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-sm">
+                <Ticket size={16} />
+              </span>
+              <span>TicketForge</span>
+            </Link>
+
+            <p className="max-w-xs text-sm leading-relaxed text-slate-600">
+              Zero-oversell event ticketing and offline-first QR gate verification for college fests, workshops, and
+              live shows.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                All Systems Operational
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-medium text-slate-600">
+                <ShieldCheck size={12} className="text-violet-600" /> Secured by Razorpay
+              </span>
+            </div>
+          </div>
+
+          {/* Link Columns */}
+          <div className="md:col-span-7 grid grid-cols-2 gap-8 sm:grid-cols-3">
+            <div className="space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">Product</h3>
+              <ul className="space-y-2.5 text-sm text-slate-600">
+                <li>
+                  <Link to="/" className="transition hover:text-violet-600">
+                    Home
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/pricing" className="transition hover:text-violet-600">
+                    Pricing
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/lookup" className="transition hover:text-violet-600">
+                    Find My Ticket
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/gate" className="transition hover:text-violet-600">
+                    Gate Scanner
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">Organizers</h3>
+              <ul className="space-y-2.5 text-sm text-slate-600">
+                <li>
+                  <Link
+                    to={user ? (user.role === 'volunteer' ? '/gate' : '/dashboard') : '/auth'}
+                    className="transition hover:text-violet-600"
+                  >
+                    {user ? (user.role === 'volunteer' ? 'Gate Scanner' : 'Organizer Dashboard') : 'Organizer Login'}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/dashboard" className="transition hover:text-violet-600">
+                    Dashboard
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/events/new" className="transition hover:text-violet-600">
+                    Create Event
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/contact" className="transition hover:text-violet-600">
+                    Contact Support
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">Legal</h3>
+              <ul className="space-y-2.5 text-sm text-slate-600">
+                <li>
+                  <Link to="/privacy-policy" className="transition hover:text-violet-600">
+                    Privacy Policy
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/terms" className="transition hover:text-violet-600">
+                    Terms &amp; Conditions
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/refund-policy" className="transition hover:text-violet-600">
+                    Refund Policy
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Bar */}
+        <div className="mt-10 border-t border-slate-100 pt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-slate-500">
+          <span>© {new Date().getFullYear()} TicketForge. All rights reserved.</span>
+          <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-400">
+            <span>UPI · Cards · Netbanking</span>
+            <span>•</span>
+            <span>Offline QR Ready</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
