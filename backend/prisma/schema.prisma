@@ -1,0 +1,202 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BookingStatus {
+  pending
+  confirmed
+  expired
+  failed
+  refund_requested
+  refunded
+}
+
+enum PaymentStatus {
+  created
+  captured
+  failed
+  refunded
+}
+
+enum KycStatus {
+  pending
+  verified
+  rejected
+}
+
+enum SyncStatus {
+  local
+  synced
+  conflict
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         String   @default("owner") // owner | volunteer
+  orgId        String?  @map("org_id")
+  org          Organization? @relation(fields: [orgId], references: [id])
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("users")
+}
+
+model Organization {
+  id            String    @id @default(uuid())
+  name          String
+  accountType   String    @map("account_type") // activity_fund | society | vendor_route
+  payoutDetails Json?     @map("payout_details")
+  kycStatus     KycStatus @default(pending) @map("kyc_status")
+  users         User[]
+  events        Event[]
+
+  @@map("organizations")
+}
+
+model Event {
+  id          String   @id @default(uuid())
+  orgId       String   @map("org_id")
+  org         Organization @relation(fields: [orgId], references: [id])
+  title       String
+  slug        String   @unique // public page: /e/:slug
+  venue       String
+  description String?
+  bannerUrl   String?  @map("banner_url")
+  eventDate       DateTime     @map("event_date")
+  status          String       @default("draft") // draft | live | closed
+  customQuestions Json?        @map("custom_questions")
+  ticketTypes     TicketType[]
+  promoCodes  PromoCode[]
+
+  @@map("events")
+}
+
+model PromoCode {
+  id             String    @id @default(uuid())
+  eventId        String    @map("event_id")
+  event          Event     @relation(fields: [eventId], references: [id])
+  code           String
+  discountType   String    @map("discount_type") // percent | flat
+  discountValue  Int       @map("discount_value")
+  maxUses        Int?      @map("max_uses")
+  usedCount      Int       @default(0) @map("used_count")
+  ambassadorName String?   @map("ambassador_name")
+  isActive       Boolean   @default(true) @map("is_active")
+  expiresAt      DateTime? @map("expires_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  bookings       Booking[]
+
+  @@unique([eventId, code])
+  @@map("promo_codes")
+}
+
+model TicketType {
+  id              String          @id @default(uuid())
+  eventId         String          @map("event_id")
+  event           Event           @relation(fields: [eventId], references: [id])
+  name            String          // "Day 1 Pass", "VIP"
+  price           Decimal         @db.Decimal(10, 2)
+  quantityCap     Int             @map("quantity_cap")
+  maxPerUser      Int             @default(10) @map("max_per_user")
+  unlockCode      String?         @map("unlock_code")
+  saleStart       DateTime        @map("sale_start")
+  saleEnd         DateTime        @map("sale_end")
+  bookings        Booking[]
+  waitlistEntries WaitlistEntry[]
+
+  @@map("ticket_types")
+}
+
+model WaitlistEntry {
+  id           String     @id @default(uuid())
+  ticketTypeId String     @map("ticket_type_id")
+  ticketType   TicketType @relation(fields: [ticketTypeId], references: [id])
+  buyerName    String     @map("buyer_name")
+  buyerContact String     @map("buyer_contact")
+  notifiedAt   DateTime?  @map("notified_at")
+  createdAt    DateTime   @default(now()) @map("created_at")
+
+  @@unique([ticketTypeId, buyerContact])
+  @@map("waitlist_entries")
+}
+
+model Booking {
+  id             String        @id @default(uuid())
+  ticketTypeId   String        @map("ticket_type_id")
+  ticketType     TicketType    @relation(fields: [ticketTypeId], references: [id])
+  buyerName      String        @map("buyer_name")
+  buyerContact   String        @map("buyer_contact")
+  quantity          Int           @default(1)
+  amount            Decimal       @db.Decimal(10, 2)
+  discountAmount    Decimal       @default(0) @db.Decimal(10, 2) @map("discount_amount")
+  paymentMethod     String        @default("razorpay") @map("payment_method") // razorpay | free | cash | counter_upi
+  promoCodeId       String?       @map("promo_code_id")
+  promoCode         PromoCode?    @relation(fields: [promoCodeId], references: [id])
+  customAnswers     Json?         @map("custom_answers")
+  status            BookingStatus @default(pending)
+  idempotencyKey    String?       @unique @map("idempotency_key")
+  qrPayload         String?       @map("qr_payload") // HMAC-signed payload for offline check-in
+  refundReason      String?       @map("refund_reason")
+  refundRequestedAt DateTime?     @map("refund_requested_at")
+  expiresAt         DateTime?     @map("expires_at")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  payments       Payment[]
+  checkins       Checkin[]
+
+  @@index([ticketTypeId, status])
+  @@index([buyerContact])
+  @@index([expiresAt])
+  @@map("bookings")
+}
+
+model Payment {
+  id                String        @id @default(uuid())
+  bookingId         String        @map("booking_id")
+  booking           Booking       @relation(fields: [bookingId], references: [id])
+  razorpayOrderId   String?       @unique @map("razorpay_order_id")
+  razorpayPaymentId String?       @unique @map("razorpay_payment_id")
+  amount            Decimal       @db.Decimal(10, 2)
+  status            PaymentStatus @default(created)
+  reconciled        Boolean       @default(false)
+  settledAt         DateTime?     @map("settled_at")
+  createdAt         DateTime      @default(now()) @map("created_at")
+
+  @@index([bookingId, status])
+  @@index([settledAt])
+  @@map("payments")
+}
+
+model Checkin {
+  id          String     @id @default(uuid())
+  bookingId   String     @map("booking_id")
+  booking     Booking    @relation(fields: [bookingId], references: [id])
+  scannedBy   String?    @map("scanned_by")
+  scannedAt   DateTime   @default(now()) @map("scanned_at")
+  gateLabel   String?    @map("gate_label")
+  syncStatus  SyncStatus @default(local) @map("sync_status")
+
+  @@index([bookingId, syncStatus])
+  @@map("checkins")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  orgId     String?  @map("org_id")
+  actor     String
+  action    String
+  entity    String
+  entityId  String   @map("entity_id")
+  metadata  Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([orgId, createdAt])
+  @@map("audit_log")
+}
+
