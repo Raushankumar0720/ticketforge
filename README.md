@@ -23,59 +23,26 @@
 
 ## Project Structure
 ```
-booking app/
-├─ backend/               # Node/Express API (TypeScript)
+ticketforge/
+├─ .github/workflows/     # GitHub Actions CI (backend Jest + tsc, frontend Vite build)
+├─ backend/               # Node.js + Express + TypeScript API
+│   ├─ prisma/
+│   │   └─ schema.prisma  # PostgreSQL schema (User, Organization, Event, TicketType, Booking, Payment, CheckIn)
 │   ├─ src/
-│   │   ├─ app.ts          # Express app setup
-│   │   ├─ index.ts        # Server entry point
-│   │   ├─ routes/         # API route definitions
-│   │   │   ├─ auth.ts
-│   │   │   ├─ events.ts
-│   │   │   ├─ ticketTypes.ts
-│   │   │   ├─ bookings.ts
-│   │   │   ├─ payments.ts
-│   │   │   ├─ webhooks.ts
-│   │   │   ├─ reconciliation.ts
-│   │   │   └─ gate.ts
-│   │   ├─ models/         # TypeORM entities
-│   │   │   ├─ User.ts
-│   │   │   ├─ Organization.ts
-│   │   │   ├─ Event.ts
-│   │   │   ├─ TicketType.ts
-│   │   │   ├─ Booking.ts
-│   │   │   ├─ Payment.ts
-│   │   │   └─ CheckIn.ts
-│   │   ├─ jobs/           # BullMQ workers
-│   │   │   ├─ holdExpiryWorker.ts
-│   │   │   └─ settlementSyncWorker.ts
-│   │   ├─ utils/          # Helper utilities
-│   │   │   ├─ redisClient.ts
-│   │   │   └─ hmac.ts
-│   │   └─ config/         # Configuration (dotenv, etc.)
-│   ├─ package.json
-│   └─ tsconfig.json
-├─ frontend/              # React PWA (TypeScript)
-│   ├─ public/
-│   │   └─ index.html
-│   ├─ src/
-│   │   ├─ index.tsx
-│   │   ├─ App.tsx
-│   │   ├─ routes/        # React Router pages
-│   │   │   ├─ Auth.tsx
-│   │   │   ├─ Dashboard.tsx
-│   │   │   ├─ EventCreate.tsx
-│   │   │   ├─ TicketPurchase.tsx
-│   │   │   ├─ CheckIn.tsx
-│   │   │   └─ OnboardingGuide.tsx
-│   │   ├─ components/    # UI components
-│   │   │   ├─ Navbar.tsx
-│   │   │   ├─ TicketForm.tsx
-│   │   │   ├─ PaymentWidget.tsx
-│   │   │   └─ QRScanner.tsx
-│   │   ├─ services/      # API wrappers
-│   │   │   └─ api.ts
-│   │   └─ utils/         # Helpers (auth, storage)
-│   ├─ package.json
-│   └─ tsconfig.json
-└─ .gitignore
+│   │   ├─ app.ts         # Express, Helmet, CORS, rate limiting, webhook raw body
+│   │   ├─ server.ts      # HTTP server + graceful SIGTERM shutdown
+│   │   ├─ routes/        # auth, event, booking, payment, organizer, gate, health
+│   │   ├─ services/      # bookingService (FOR UPDATE locks), payment, reconciliation, waitlist
+│   │   ├─ workers/       # BullMQ email & holdExpiry workers (with 2-min fallback sweep)
+│   │   ├─ lib/           # prisma, qrSigner (HMAC-SHA256)
+│   │   └─ config/        # env, logger, redis, queue
+│   └─ tests/             # Jest unit & concurrency test suites
+└─ frontend/              # React + TypeScript + Vite PWA
+    ├─ public/
+    │   └─ sw.js          # Network-first HTML + offline asset caching
+    └─ src/
+        ├─ routes/        # LandingPage, AuthPage, DashboardPage, TicketPurchasePage, CheckInPage, LookupPage
+        ├─ components/    # Navbar, Footer, TicketForm, Razorpay checkout helpers
+        ├─ services/      # API client
+        └─ utils/         # IndexedDB offline manifest/check-in store
 ```
