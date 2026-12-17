@@ -528,6 +528,7 @@ router.get('/e/:slug', async (req: Request, res: Response, next: NextFunction) =
       try {
         const cached = await redis.get(KEYS.eventSlug(slug));
         if (cached) {
+          res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
           return res.json(JSON.parse(cached));
         }
       } catch {
@@ -584,11 +585,14 @@ router.get('/e/:slug', async (req: Request, res: Response, next: NextFunction) =
     };
 
     if (!unlockParam) {
+      res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
       try {
         await redis.set(KEYS.eventSlug(slug), JSON.stringify(responsePayload), 'EX', 10);
       } catch {
         // Non-fatal cache write failure
       }
+    } else {
+      res.setHeader('Cache-Control', 'private, no-store');
     }
 
     res.json(responsePayload);

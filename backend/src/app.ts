@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import compression from 'compression';
 import pinoHttp from 'pino-http';
 import { env } from './config/env';
 import { logger } from './config/logger';
@@ -14,6 +15,7 @@ const allowedOrigins = env.FRONTEND_URL.split(',').map((o) => o.trim()).filter(B
 
 app.set('trust proxy', 1);
 app.use(helmet());
+app.use(compression());
 app.use(
   cors({
     origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,

@@ -3,22 +3,40 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { Toaster } from 'sonner';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
-import { AuthPage } from './routes/AuthPage';
-import { EventCreatePage } from './routes/EventCreatePage';
-import { TicketPurchasePage } from './routes/TicketPurchasePage';
-import { LookupPage } from './routes/LookupPage';
 import { LandingPage } from './routes/LandingPage';
-import { PricingPage } from './routes/PricingPage';
-import {
-  ContactPage,
-  NotFoundPage,
-  PrivacyPolicyPage,
-  RefundPolicyPage,
-  TermsPage,
-} from './routes/LegalPages';
 import { API_BASE, getStoredUser } from './services/api';
 import { ThemeProvider, useTheme } from './utils/theme';
 
+const AuthPage = lazy(() =>
+  import('./routes/AuthPage').then((m) => ({ default: m.AuthPage })),
+);
+const EventCreatePage = lazy(() =>
+  import('./routes/EventCreatePage').then((m) => ({ default: m.EventCreatePage })),
+);
+const TicketPurchasePage = lazy(() =>
+  import('./routes/TicketPurchasePage').then((m) => ({ default: m.TicketPurchasePage })),
+);
+const LookupPage = lazy(() =>
+  import('./routes/LookupPage').then((m) => ({ default: m.LookupPage })),
+);
+const PricingPage = lazy(() =>
+  import('./routes/PricingPage').then((m) => ({ default: m.PricingPage })),
+);
+const PrivacyPolicyPage = lazy(() =>
+  import('./routes/LegalPages').then((m) => ({ default: m.PrivacyPolicyPage })),
+);
+const TermsPage = lazy(() =>
+  import('./routes/LegalPages').then((m) => ({ default: m.TermsPage })),
+);
+const RefundPolicyPage = lazy(() =>
+  import('./routes/LegalPages').then((m) => ({ default: m.RefundPolicyPage })),
+);
+const ContactPage = lazy(() =>
+  import('./routes/LegalPages').then((m) => ({ default: m.ContactPage })),
+);
+const NotFoundPage = lazy(() =>
+  import('./routes/LegalPages').then((m) => ({ default: m.NotFoundPage })),
+);
 const DashboardPage = lazy(() =>
   import('./routes/DashboardPage').then((m) => ({ default: m.DashboardPage })),
 );
