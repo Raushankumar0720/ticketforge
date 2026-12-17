@@ -1,5 +1,6 @@
 import { Worker, Job } from 'bullmq';
 import nodemailer, { type Transporter } from 'nodemailer';
+import QRCode from 'qrcode';
 import { redis } from '../config/redis';
 import { BroadcastEmailJob, EMAIL_QUEUE, TicketEmailJob, WaitlistEmailJob } from '../config/queue';
 import { logger } from '../config/logger';
@@ -53,7 +54,7 @@ export function startEmailWorker() {
         const fromAddress = process.env.SMTP_USER
           ? `"TicketForge" <${process.env.SMTP_USER}>`
           : '"TicketForge" <tickets@ticketforge.local>';
-        const link = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/e/${eventSlug}`;
+        const link = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/e/${eventSlug}?waitlist=true`;
         await transporter.sendMail({
           from: fromAddress,
           to,
@@ -114,6 +115,17 @@ export function startEmailWorker() {
         ? `"TicketForge" <${process.env.SMTP_USER}>`
         : '"TicketForge" <tickets@ticketforge.local>';
 
+      let qrPngBuffer: Buffer | null = null;
+      try {
+        qrPngBuffer = await QRCode.toBuffer(qrPayload, {
+          width: 260,
+          margin: 2,
+          color: { dark: '#0f172a', light: '#ffffff' },
+        });
+      } catch {
+        qrPngBuffer = null;
+      }
+
       const info = await transporter.sendMail({
         from: fromAddress,
         to: buyerContact,
@@ -130,12 +142,28 @@ export function startEmailWorker() {
               <li><strong>Total Paid:</strong> ₹${amount}</li>
               <li><strong>Booking ID:</strong> <code>${bookingId}</code></li>
             </ul>
+            ${
+              qrPngBuffer
+                ? `<div style="text-align:center;margin:16px 0;"><img src="cid:ticketforge-qr" alt="Gate QR Pass" style="width:200px;height:200px;border-radius:10px;border:1px solid #e2e8f0;" /></div>`
+                : ''
+            }
             <div style="background:#f8fafc;padding:12px;border-radius:8px;word-break:break-all;font-family:monospace;font-size:12px;margin-top:12px;">
               ${qrPayload}
             </div>
             <p style="font-size:12px;color:#64748b;margin-top:16px;">Show your QR code or token at the event gate.</p>
           </div>
         `,
+        ...(qrPngBuffer
+          ? {
+              attachments: [
+                {
+                  filename: `ticket-${bookingId.slice(0, 8)}.png`,
+                  content: qrPngBuffer,
+                  cid: 'ticketforge-qr',
+                },
+              ],
+            }
+          : {}),
       });
 
       const previewUrl = nodemailer.getTestMessageUrl(info);

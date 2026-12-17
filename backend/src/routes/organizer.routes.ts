@@ -13,8 +13,13 @@ import { logAudit } from '../services/auditService';
 
 const router = Router();
 
-// All organizer routes require authenticated owner
-router.use(authenticate, requireRole('owner'));
+// All organizer routes require authenticated owner (EventSource passes ?token= so normalize it first)
+router.use((req, _res, next) => {
+  if (!req.headers.authorization && typeof req.query.token === 'string' && req.query.token) {
+    req.headers.authorization = `Bearer ${req.query.token}`;
+  }
+  next();
+}, authenticate, requireRole('owner'));
 
 // GET /api/organizer/reconciliation?eventId=...
 router.get('/reconciliation', async (req: Request, res: Response, next: NextFunction) => {
@@ -308,7 +313,7 @@ router.get('/analytics', async (req: Request, res: Response, next: NextFunction)
     const [checkins, confirmedBookings, waitlistCount] = await Promise.all([
       prisma.checkin.findMany({
         where: { syncStatus: 'synced', booking: { ticketType: { eventId } } },
-        select: { scannedAt: true },
+        select: { scannedAt: true, gateLabel: true },
         orderBy: { scannedAt: 'asc' },
       }),
       prisma.booking.findMany({
@@ -321,10 +326,13 @@ router.get('/analytics', async (req: Request, res: Response, next: NextFunction)
     ]);
 
     const hourBuckets = new Map<string, number>();
+    const gateBuckets = new Map<string, number>();
     for (const c of checkins) {
       const d = new Date(c.scannedAt);
       const label = `${String(d.getHours()).padStart(2, '0')}:00`;
       hourBuckets.set(label, (hourBuckets.get(label) || 0) + 1);
+      const gate = c.gateLabel?.trim() || 'Main Gate';
+      gateBuckets.set(gate, (gateBuckets.get(gate) || 0) + 1);
     }
 
     const paymentBreakdown: Record<string, { bookings: number; tickets: number; revenue: number }> = {};
@@ -338,8 +346,67 @@ router.get('/analytics', async (req: Request, res: Response, next: NextFunction)
 
     res.json({
       hourlyEntries: Array.from(hourBuckets.entries()).map(([hour, count]) => ({ hour, count })),
+      gateBreakdown: Array.from(gateBuckets.entries())
+        .map(([gateLabel, count]) => ({ gateLabel, count }))
+        .sort((a, b) => b.count - a.count),
       paymentBreakdown,
       waitlistCount,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Real-time Server-Sent Events (SSE) stream for live sales & gate check-ins
+router.get('/live-stream', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const eventId = String(req.query.eventId || '');
+    if (!eventId) throw new AppError(400, 'eventId query parameter is required');
+    const event = await prisma.event.findUnique({ where: { id: eventId } });
+    if (!event || event.orgId !== req.orgId) throw new AppError(404, 'Event not found');
+
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+
+    const sendSnapshot = async () => {
+      const [agg, checkedInCount, gateGroups] = await Promise.all([
+        prisma.booking.aggregate({
+          where: { status: 'confirmed', ticketType: { eventId } },
+          _sum: { quantity: true, amount: true },
+          _count: { _all: true },
+        }),
+        prisma.checkin.count({
+          where: { syncStatus: 'synced', booking: { ticketType: { eventId } } },
+        }),
+        prisma.checkin.groupBy({
+          by: ['gateLabel'],
+          where: { syncStatus: 'synced', booking: { ticketType: { eventId } } },
+          _count: { _all: true },
+        }),
+      ]);
+
+      const payload = {
+        confirmedBookings: agg._count._all,
+        ticketsSold: agg._sum.quantity ?? 0,
+        revenue: Number(agg._sum.amount ?? 0),
+        checkedInCount,
+        gateBreakdown: gateGroups
+          .map((g) => ({ gateLabel: g.gateLabel || 'Main Gate', count: g._count._all }))
+          .sort((a, b) => b.count - a.count),
+        updatedAt: new Date().toISOString(),
+      };
+      res.write(`data: ${JSON.stringify(payload)}\n\n`);
+    };
+
+    await sendSnapshot();
+    const interval = setInterval(() => {
+      sendSnapshot().catch(() => {});
+    }, 8000);
+
+    req.on('close', () => {
+      clearInterval(interval);
     });
   } catch (err) {
     next(err);

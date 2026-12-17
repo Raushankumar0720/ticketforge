@@ -113,8 +113,16 @@ export function DashboardPage() {
   const [editEventSaving, setEditEventSaving] = useState(false);
   const [analytics, setAnalytics] = useState<{
     hourlyEntries: Array<{ hour: string; count: number }>;
+    gateBreakdown?: Array<{ gateLabel: string; count: number }>;
     paymentBreakdown: Record<string, { bookings: number; tickets: number; revenue: number }>;
     waitlistCount: number;
+  } | null>(null);
+  const [liveStats, setLiveStats] = useState<{
+    confirmedBookings: number;
+    ticketsSold: number;
+    revenue: number;
+    checkedInCount: number;
+    gateBreakdown: Array<{ gateLabel: string; count: number }>;
   } | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -160,6 +168,22 @@ export function DashboardPage() {
 
   useEffect(() => {
     if (selectedEventId) loadEventDetails(selectedEventId);
+  }, [selectedEventId]);
+
+  // Real-time SSE live sales & gate check-in stream
+  useEffect(() => {
+    const token = getToken();
+    if (!selectedEventId || !token) return;
+    const url = `${API_BASE}/organizer/live-stream?eventId=${encodeURIComponent(selectedEventId)}&token=${encodeURIComponent(token)}`;
+    const es = new EventSource(url);
+    es.onmessage = (ev) => {
+      try {
+        setLiveStats(JSON.parse(ev.data));
+      } catch {
+        // Ignore malformed frame
+      }
+    };
+    return () => es.close();
   }, [selectedEventId]);
 
   const handleToggleEventStatus = async (evId?: string, currentStatus?: string) => {
@@ -491,8 +515,17 @@ export function DashboardPage() {
                 {leftOpen ? <PanelLeftClose size={17} /> : <PanelLeftOpen size={17} />}
               </span>
             </button>
-            <div>
+            <div className="flex items-center gap-2.5">
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
+              {liveStats && (
+                <span
+                  className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 tabular-nums"
+                  title="Live SSE stream — updates every 8s"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Live · {liveStats.ticketsSold} sold · {liveStats.checkedInCount} in
+                </span>
+              )}
             </div>
           </div>
 
@@ -1235,10 +1268,37 @@ export function DashboardPage() {
           </div>
         ) : activeTab === 'team' ? (
           <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm space-y-5">
-            <div>
-              <h3 className="text-base font-bold text-slate-900">Gate Volunteers</h3>
-              <p className="text-xs text-slate-500">Volunteers can scan tickets on /gate without viewing revenue data.</p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Gate Volunteers</h3>
+                <p className="text-xs text-slate-500">Volunteers can scan tickets on /gate without viewing revenue data.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(`${window.location.origin}/auth`);
+                  toast.success('Volunteer login link copied!');
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                <Copy size={13} /> Copy Gate Login Link
+              </button>
             </div>
+            {(liveStats?.gateBreakdown?.length || analytics?.gateBreakdown?.length) ? (
+              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">
+                  Live Gate Scans:
+                </span>
+                {(liveStats?.gateBreakdown || analytics?.gateBreakdown || []).map((g) => (
+                  <span
+                    key={g.gateLabel}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 tabular-nums"
+                  >
+                    {g.gateLabel}: {g.count}
+                  </span>
+                ))}
+              </div>
+            ) : null}
             <form onSubmit={handleCreateVolunteer} className="grid grid-cols-1 gap-3 sm:grid-cols-4 items-end">
               <label className="!text-slate-600">
                 Name

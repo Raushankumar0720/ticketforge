@@ -172,6 +172,7 @@ export function TicketPurchasePage() {
   }
 
   const eventDateObj = new Date(event.eventDate);
+  const fromWaitlist = new URLSearchParams(window.location.search).get('waitlist') === 'true';
 
   return (
     <motion.div
@@ -180,6 +181,12 @@ export function TicketPurchasePage() {
       transition={{ duration: 0.25 }}
       className="mx-auto max-w-2xl px-4 py-8 space-y-5"
     >
+      {fromWaitlist && (
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-800 flex items-center gap-2">
+          <Sparkles size={16} className="shrink-0 text-emerald-600" />
+          Waitlist spot opened! Complete your booking below before it sells out.
+        </div>
+      )}
       {/* Luma-style Event Hero Card */}
       <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
         {event.bannerUrl ? (

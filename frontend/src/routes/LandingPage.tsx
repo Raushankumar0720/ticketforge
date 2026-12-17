@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowDown,
   ArrowRight,
+  Calendar,
   ChevronDown,
   FileSpreadsheet,
+  MapPin,
   QrCode,
   ShieldCheck,
   Sparkles,
@@ -12,7 +14,7 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { motion } from 'motion/react';
-import { getStoredUser } from '../services/api';
+import { api, getStoredUser } from '../services/api';
 
 const BENEFITS = [
   {
@@ -50,6 +52,27 @@ const FAQS = [
 export function LandingPage() {
   const user = getStoredUser();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [liveEvents, setLiveEvents] = useState<
+    Array<{
+      id: string;
+      slug: string;
+      title: string;
+      venue: string;
+      bannerUrl: string | null;
+      eventDate: string;
+      orgName: string;
+      lowestPrice: number;
+      totalRemaining: number;
+    }>
+  >([]);
+
+  useEffect(() => {
+    api
+      .listPublicEvents()
+      .then((res) => setLiveEvents(res.events || []))
+      .catch(() => {});
+  }, []);
+
   const primaryHref = user ? (user.role === 'volunteer' ? '/gate' : '/dashboard') : '/auth';
   const primaryLabel = user
     ? user.role === 'volunteer'
@@ -95,12 +118,21 @@ export function LandingPage() {
               >
                 {primaryLabel} <ArrowRight size={16} />
               </Link>
-              <Link
-                to="/lookup"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-              >
-                Find My Ticket
-              </Link>
+              {liveEvents[0] ? (
+                <Link
+                  to={`/e/${liveEvents[0].slug}`}
+                  className="inline-flex items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-5 py-3.5 text-sm font-semibold text-violet-700 transition hover:bg-violet-100"
+                >
+                  Try Live Event <ArrowRight size={15} />
+                </Link>
+              ) : (
+                <Link
+                  to="/lookup"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                >
+                  Find My Ticket
+                </Link>
+              )}
             </div>
 
             <div className="grid grid-cols-3 gap-4 border-t border-slate-100 pt-5 max-w-md">
@@ -173,6 +205,64 @@ export function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* Live Upcoming Events Directory */}
+      {liveEvents.length > 0 && (
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-xl font-extrabold text-slate-900">Upcoming Live Events</h2>
+              <p className="text-xs text-slate-500 mt-0.5">Browse published events and test instant QR checkout</p>
+            </div>
+            <Link to="/lookup" className="text-xs font-semibold text-violet-600 hover:underline">
+              Find existing pass →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {liveEvents.slice(0, 6).map((ev) => (
+              <Link
+                key={ev.id}
+                to={`/e/${ev.slug}`}
+                className="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-md flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-violet-600 truncate">
+                      {ev.orgName}
+                    </span>
+                    <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 shrink-0">
+                      {ev.lowestPrice === 0 ? 'Free' : `From ₹${ev.lowestPrice}`}
+                    </span>
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900 group-hover:text-violet-700 transition line-clamp-1">
+                    {ev.title}
+                  </h3>
+                  <div className="space-y-1 text-xs text-slate-500">
+                    <div className="flex items-center gap-1.5 truncate">
+                      <Calendar size={12} className="shrink-0 text-slate-400" />
+                      {new Date(ev.eventDate).toLocaleDateString('en-IN', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                      })}
+                    </div>
+                    <div className="flex items-center gap-1.5 truncate">
+                      <MapPin size={12} className="shrink-0 text-slate-400" />
+                      {ev.venue}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+                  <span className="text-slate-500 tabular-nums">{ev.totalRemaining} passes left</span>
+                  <span className="font-semibold text-violet-600 inline-flex items-center gap-1">
+                    Book <ArrowRight size={13} />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 3 Punchy Benefits */}
       <section className="grid grid-cols-1 gap-4 md:grid-cols-3">

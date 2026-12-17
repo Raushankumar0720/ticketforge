@@ -104,6 +104,21 @@ export const api = {
     }>;
   }) => request<{ event: any }>('/events', { method: 'POST', body: JSON.stringify(body) }),
 
+  listPublicEvents: () =>
+    request<{
+      events: Array<{
+        id: string;
+        slug: string;
+        title: string;
+        venue: string;
+        bannerUrl: string | null;
+        eventDate: string;
+        orgName: string;
+        lowestPrice: number;
+        totalRemaining: number;
+      }>;
+    }>('/e'),
+
   getPublicEvent: (slug: string, unlockCode?: string) =>
     request<{ event: any }>(
       `/e/${slug}${unlockCode?.trim() ? `?unlock=${encodeURIComponent(unlockCode.trim().toUpperCase())}` : ''}`,
@@ -247,6 +262,7 @@ export const api = {
   getAnalytics: (eventId: string) =>
     request<{
       hourlyEntries: Array<{ hour: string; count: number }>;
+      gateBreakdown?: Array<{ gateLabel: string; count: number }>;
       paymentBreakdown: Record<string, { bookings: number; tickets: number; revenue: number }>;
       waitlistCount: number;
     }>(`/organizer/analytics?eventId=${encodeURIComponent(eventId)}`),

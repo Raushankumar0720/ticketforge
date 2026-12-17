@@ -520,6 +520,79 @@ router.patch(
 );
 
 // Public event page by slug: GET /api/e/:slug (Redis-cached for 10s for peak-load resilience)
+// Public directory of live events (for LandingPage discovery)
+router.get('/e', async (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    const cacheKey = 'events:public:list';
+    try {
+      const cached = await redis.get(cacheKey);
+      if (cached) {
+        res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+        return res.json(JSON.parse(cached));
+      }
+    } catch {
+      // Fall back to DB if Redis is unavailable
+    }
+
+    const events = await prisma.event.findMany({
+      where: { status: 'live' },
+      orderBy: { eventDate: 'asc' },
+      take: 12,
+      include: {
+        org: { select: { name: true } },
+        ticketTypes: {
+          where: { unlockCode: null },
+          select: { id: true, price: true, quantityCap: true },
+        },
+      },
+    });
+
+    const tierIds = events.flatMap((e) => e.ticketTypes.map((t) => t.id));
+    const counts = tierIds.length
+      ? await prisma.booking.groupBy({
+          by: ['ticketTypeId'],
+          where: {
+            ticketTypeId: { in: tierIds },
+            status: { in: ['pending', 'confirmed', 'refund_requested'] },
+          },
+          _sum: { quantity: true },
+        })
+      : [];
+    const reservedMap = new Map(counts.map((c) => [c.ticketTypeId, c._sum.quantity ?? 0]));
+
+    const payload = {
+      events: events.map((ev) => {
+        const prices = ev.ticketTypes.map((t) => Number(t.price));
+        const totalRemaining = ev.ticketTypes.reduce(
+          (sum, t) => sum + Math.max(0, t.quantityCap - (reservedMap.get(t.id) ?? 0)),
+          0,
+        );
+        return {
+          id: ev.id,
+          slug: ev.slug,
+          title: ev.title,
+          venue: ev.venue,
+          bannerUrl: ev.bannerUrl,
+          eventDate: ev.eventDate,
+          orgName: ev.org.name,
+          lowestPrice: prices.length ? Math.min(...prices) : 0,
+          totalRemaining,
+        };
+      }),
+    };
+
+    res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+    try {
+      await redis.set(cacheKey, JSON.stringify(payload), 'EX', 20);
+    } catch {
+      // Non-fatal
+    }
+    res.json(payload);
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.get('/e/:slug', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const slug = req.params.slug;
