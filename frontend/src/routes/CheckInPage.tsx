@@ -329,26 +329,26 @@ export function CheckInPage() {
           </label>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5">
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="inline-flex min-h-[44px] sm:min-h-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
             onClick={handleDownloadManifest}
             disabled={!online || !eventId}
           >
-            <CloudDownload size={15} /> Cache Manifest ({manifestCount} tickets)
+            <CloudDownload size={15} /> Cache ({manifestCount})
           </button>
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
+            className="inline-flex min-h-[44px] sm:min-h-0 items-center justify-center gap-1.5 rounded-lg bg-violet-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
             onClick={handleSyncNow}
             disabled={!online || pendingCount === 0}
           >
-            <RefreshCw size={15} /> Sync Offline Scans ({pendingCount})
+            <RefreshCw size={15} /> Sync ({pendingCount})
           </button>
           <button
             type="button"
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold text-white transition ${
+            className={`col-span-2 sm:col-span-1 inline-flex min-h-[44px] sm:min-h-0 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold text-white transition ${
               cameraActive ? 'bg-rose-600 hover:bg-rose-500' : 'bg-emerald-600 hover:bg-emerald-500'
             }`}
             onClick={toggleCamera}
@@ -358,7 +358,7 @@ export function CheckInPage() {
           </button>
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex min-h-[44px] sm:min-h-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             onClick={() => setSoundEnabled((s) => !s)}
           >
             {soundEnabled ? <Volume2 size={15} className="text-emerald-600" /> : <VolumeX size={15} className="text-slate-400" />}
@@ -367,7 +367,7 @@ export function CheckInPage() {
           {online && (events.find((e) => e.id === eventId)?.ticketTypes?.length ?? 0) > 0 && (
             <button
               type="button"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-100"
+              className="inline-flex min-h-[44px] sm:min-h-0 items-center justify-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-700 hover:bg-violet-100"
               onClick={() => setBoxOfficeOpen((v) => !v)}
             >
               {boxOfficeOpen ? 'Close Box Office' : 'Box Office (Walk-In)'}

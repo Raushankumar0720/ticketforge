@@ -6,6 +6,17 @@ import { toast } from 'sonner';
 import { clearAuth, getStoredUser } from '../services/api';
 import { ThemeToggle } from '../utils/theme';
 
+const prefetched = new Set<string>();
+function prefetchRoute(path: string) {
+  if (prefetched.has(path)) return;
+  prefetched.add(path);
+  if (path === '/dashboard') import('../routes/DashboardPage');
+  else if (path === '/gate') import('../routes/CheckInPage');
+  else if (path === '/events/new') import('../routes/EventCreatePage');
+  else if (path === '/lookup') import('../routes/LookupPage');
+  else if (path === '/auth') import('../routes/AuthPage');
+}
+
 export function Navbar() {
   const user = getStoredUser();
   const navigate = useNavigate();
@@ -55,22 +66,42 @@ export function Navbar() {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-2">
-            <Link to="/lookup" className={navLinkClass('/lookup')}>
+            <Link
+              to="/lookup"
+              className={navLinkClass('/lookup')}
+              onMouseEnter={() => prefetchRoute('/lookup')}
+              onFocus={() => prefetchRoute('/lookup')}
+            >
               <Search size={15} /> Find Ticket
             </Link>
             {user ? (
               <>
                 {user.role === 'owner' && (
                   <>
-                    <Link to="/dashboard" className={navLinkClass('/dashboard')}>
+                    <Link
+                      to="/dashboard"
+                      className={navLinkClass('/dashboard')}
+                      onMouseEnter={() => prefetchRoute('/dashboard')}
+                      onFocus={() => prefetchRoute('/dashboard')}
+                    >
                       <LayoutDashboard size={15} /> Dashboard
                     </Link>
-                    <Link to="/events/new" className={navLinkClass('/events/new')}>
+                    <Link
+                      to="/events/new"
+                      className={navLinkClass('/events/new')}
+                      onMouseEnter={() => prefetchRoute('/events/new')}
+                      onFocus={() => prefetchRoute('/events/new')}
+                    >
                       <PlusCircle size={15} /> New Event
                     </Link>
                   </>
                 )}
-                <Link to="/gate" className={navLinkClass('/gate')}>
+                <Link
+                  to="/gate"
+                  className={navLinkClass('/gate')}
+                  onMouseEnter={() => prefetchRoute('/gate')}
+                  onFocus={() => prefetchRoute('/gate')}
+                >
                   <ShieldCheck size={15} /> Gate Scanner
                 </Link>
                 <button
@@ -84,6 +115,8 @@ export function Navbar() {
             ) : (
               <Link
                 to="/auth"
+                onMouseEnter={() => prefetchRoute('/auth')}
+                onFocus={() => prefetchRoute('/auth')}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-violet-600/20 transition hover:bg-violet-500"
               >
                 Organizer Login
@@ -98,7 +131,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
-              className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-700 hover:bg-slate-50"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-700 hover:bg-slate-50"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileOpen}
             >
