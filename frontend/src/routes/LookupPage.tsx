@@ -1,4 +1,4 @@
-﻿import { FormEvent, useState } from 'react';
+import { FormEvent, useState } from 'react';
 import { Check, Copy, Download, RotateCcw, Search, Send } from 'lucide-react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
@@ -127,7 +127,7 @@ export function LookupPage() {
         <div key={b.id} className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm space-y-3">
           <div className="flex items-center justify-between gap-2">
             <strong className="text-slate-900">
-              {b.ticketType?.event?.title} â€” {b.ticketType?.name} (x{b.quantity ?? 1})
+              {b.ticketType?.event?.title} — {b.ticketType?.name} (x{b.quantity ?? 1})
             </strong>
             <span
               className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
@@ -144,8 +144,8 @@ export function LookupPage() {
 
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
             <span className="font-mono break-all">Booking ID: {b.id}</span>
-            <span>Â·</span>
-            <span className="tabular-nums font-bold text-slate-900">â‚¹{b.amount}</span>
+            <span>·</span>
+            <span className="tabular-nums font-bold text-slate-900">₹{b.amount}</span>
             <button
               type="button"
               className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
@@ -295,7 +295,7 @@ export function LookupPage() {
                     onClick={() =>
                       downloadTicketPng({
                         bookingId: b.id,
-                        eventTitle: b.ticketType?.event?.title || 'TIXLO Event',
+                        eventTitle: b.ticketType?.event?.title || 'Tixlo Event',
                         tierName: b.ticketType?.name || 'Pass',
                         buyerName: b.buyerName,
                         qrPayload: b.qrPayload,
@@ -310,7 +310,7 @@ export function LookupPage() {
                     onClick={() =>
                       downloadTicketPdf({
                         bookingId: b.id,
-                        eventTitle: b.ticketType?.event?.title || 'TIXLO Event',
+                        eventTitle: b.ticketType?.event?.title || 'Tixlo Event',
                         tierName: b.ticketType?.name || 'Pass',
                         buyerName: b.buyerName,
                         qrPayload: b.qrPayload,

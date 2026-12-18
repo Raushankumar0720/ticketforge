@@ -1,4 +1,4 @@
-﻿import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ThemeToggle, useTheme } from '../utils/theme';
 import {
@@ -440,7 +440,7 @@ export function DashboardPage() {
                   <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-sm">
                     <Ticket size={16} />
                   </div>
-                  <span>TIXLO</span>
+                  <span>Tixlo</span>
                 </Link>
                 <button
                   type="button"
@@ -520,10 +520,10 @@ export function DashboardPage() {
               {liveStats && (
                 <span
                   className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 tabular-nums"
-                  title="Live SSE stream â€” updates every 8s"
+                  title="Live SSE stream — updates every 8s"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  Live Â· {liveStats.ticketsSold} sold Â· {liveStats.checkedInCount} in
+                  Live · {liveStats.ticketsSold} sold · {liveStats.checkedInCount} in
                 </span>
               )}
             </div>
@@ -567,8 +567,8 @@ export function DashboardPage() {
                     }`}
                     title={
                       reconciliation.event.status === 'live'
-                        ? 'Ticket sales are LIVE â€” click to pause'
-                        : 'Ticket sales are PAUSED â€” click to resume'
+                        ? 'Ticket sales are LIVE — click to pause'
+                        : 'Ticket sales are PAUSED — click to resume'
                     }
                   >
                     <span
@@ -606,12 +606,12 @@ export function DashboardPage() {
 
         {events.length === 0 ? (
           <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm space-y-5">
-            <h2 className="text-xl font-bold text-slate-900">Welcome to TIXLO â€” Get Started in 3 Steps</h2>
+            <h2 className="text-xl font-bold text-slate-900">Welcome to Tixlo — Get Started in 3 Steps</h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="rounded-xl border border-violet-200 bg-violet-50 p-4">
                 <div className="text-xs font-bold uppercase text-violet-700">Step 1</div>
                 <div className="mt-1 font-semibold text-slate-900">Create Event & Tiers</div>
-                <p className="mt-1 text-xs text-slate-600">Add â‚¹0 free passes or paid tiers with per-user caps.</p>
+                <p className="mt-1 text-xs text-slate-600">Add ₹0 free passes or paid tiers with per-user caps.</p>
               </div>
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                 <div className="text-xs font-bold uppercase text-slate-500">Step 2</div>
@@ -651,7 +651,7 @@ export function DashboardPage() {
                     {totalSold} <span className="text-sm font-normal text-slate-400">/ {totalCap}</span>
                   </div>
                   <div className="mt-1 text-xs font-medium text-violet-600 tabular-nums">
-                    â‚¹{reconciliation.summary.receivedRevenue} collected
+                    ₹{reconciliation.summary.receivedRevenue} collected
                   </div>
                 </div>
                 <ProgressRing percent={soldPct} color="#7C3AED" />
@@ -664,7 +664,7 @@ export function DashboardPage() {
                     {reconciliation.summary.matched}
                   </div>
                   <div className="mt-1 text-xs font-medium text-amber-600 tabular-nums">
-                    {reconciliation.flaggedRows.length} flagged Â· {reconciliation.summary.refundRequests ?? 0} req
+                    {reconciliation.flaggedRows.length} flagged · {reconciliation.summary.refundRequests ?? 0} req
                   </div>
                 </div>
                 <ProgressRing percent={matchPct} color="#F59E0B" />
@@ -677,7 +677,7 @@ export function DashboardPage() {
                     {reconciliation.summary.checkedIn}
                   </div>
                   <div className="mt-1 text-xs font-medium text-orange-500 tabular-nums">
-                    {reconciliation.summary.refunded} refunded (â‚¹{reconciliation.summary.refundedAmount ?? 0})
+                    {reconciliation.summary.refunded} refunded (₹{reconciliation.summary.refundedAmount ?? 0})
                   </div>
                 </div>
                 <ProgressRing percent={checkinPct} color="#FB923C" />
@@ -758,7 +758,7 @@ export function DashboardPage() {
                   </div>
                   {analytics.hourlyEntries.length === 0 ? (
                     <p className="py-10 text-center text-xs text-slate-400">
-                      No synced gate entries yet â€” hourly rush chart will populate as attendees check in.
+                      No synced gate entries yet — hourly rush chart will populate as attendees check in.
                     </p>
                   ) : (
                     <div className="h-44 w-full">
@@ -788,7 +788,7 @@ export function DashboardPage() {
                         >
                           <span className="font-semibold uppercase text-slate-700">{method.replace('_', ' ')}</span>
                           <span className="tabular-nums font-bold text-slate-900">
-                            {stats.tickets} tkt Â· â‚¹{stats.revenue}
+                            {stats.tickets} tkt · ₹{stats.revenue}
                           </span>
                         </div>
                       ))
@@ -862,10 +862,10 @@ export function DashboardPage() {
                           </div>
                           <div className="flex items-center gap-3 text-xs">
                             <span className="rounded-full bg-violet-50 px-2.5 py-0.5 font-semibold text-violet-700 tabular-nums">
-                              {buyer.totalQty} ticket{buyer.totalQty !== 1 ? 's' : ''} Â· {buyer.orders.length} order{buyer.orders.length !== 1 ? 's' : ''}
+                              {buyer.totalQty} ticket{buyer.totalQty !== 1 ? 's' : ''} · {buyer.orders.length} order{buyer.orders.length !== 1 ? 's' : ''}
                             </span>
-                            <span className="font-bold tabular-nums text-slate-900">â‚¹{buyer.totalAmount}</span>
-                            <span className="text-slate-400">{isExpanded ? 'â–²' : 'â–¼'}</span>
+                            <span className="font-bold tabular-nums text-slate-900">₹{buyer.totalAmount}</span>
+                            <span className="text-slate-400">{isExpanded ? '▲' : '▼'}</span>
                           </div>
                         </button>
 
@@ -878,13 +878,13 @@ export function DashboardPage() {
                               >
                                 <div>
                                   <span className="font-semibold text-slate-800">{ord.ticketTypeName}</span>{' '}
-                                  <span className="text-slate-500">Ã— {ord.quantity ?? 1}</span>
+                                  <span className="text-slate-500">× {ord.quantity ?? 1}</span>
                                   <div className="text-[11px] text-slate-400">
-                                    {new Date(ord.createdAt).toLocaleString()} Â· {ord.bookingStatus}
+                                    {new Date(ord.createdAt).toLocaleString()} · {ord.bookingStatus}
                                   </div>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                  <span className="font-semibold tabular-nums text-slate-900">â‚¹{ord.expectedAmount}</span>
+                                  <span className="font-semibold tabular-nums text-slate-900">₹{ord.expectedAmount}</span>
                                   {(['confirmed', 'refund_requested'].includes(ord.bookingStatus) ||
                                     ord.classification === 'unmatched_payment') && (
                                     <button
@@ -926,8 +926,8 @@ export function DashboardPage() {
                       </span>
                     </div>
                     <div className="flex justify-between text-xs text-slate-600">
-                      <span>{row.ticketTypeName} Â· Qty {row.quantity ?? 1}</span>
-                      <span className="font-bold tabular-nums text-slate-900">â‚¹{row.expectedAmount}</span>
+                      <span>{row.ticketTypeName} · Qty {row.quantity ?? 1}</span>
+                      <span className="font-bold tabular-nums text-slate-900">₹{row.expectedAmount}</span>
                     </div>
                     {(['confirmed', 'refund_requested'].includes(row.bookingStatus) ||
                       row.classification === 'unmatched_payment') && (
@@ -991,7 +991,7 @@ export function DashboardPage() {
                           </td>
                           <td className="px-4 py-3 text-slate-700">{row.ticketTypeName}</td>
                           <td className="px-4 py-3 tabular-nums font-medium text-slate-800">{row.quantity ?? 1}</td>
-                          <td className="px-4 py-3 tabular-nums font-semibold text-slate-900">â‚¹{row.expectedAmount}</td>
+                          <td className="px-4 py-3 tabular-nums font-semibold text-slate-900">₹{row.expectedAmount}</td>
                           <td className="px-4 py-3">
                             <span
                               className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
@@ -1005,12 +1005,12 @@ export function DashboardPage() {
                               }`}
                             >
                               {row.classification === 'unmatched_payment'
-                                ? 'Late Payment â€” Refund Needed'
+                                ? 'Late Payment — Refund Needed'
                                 : row.classification}
                             </span>
                           </td>
                           <td className={`px-4 py-3 ${isFlag ? 'text-rose-600' : 'text-slate-500'}`}>
-                            {row.reason}{row.refundReason ? ` â€” "${row.refundReason}"` : ''}
+                            {row.reason}{row.refundReason ? ` — "${row.refundReason}"` : ''}
                           </td>
                           <td className="px-4 py-3 text-right">
                             {(['confirmed', 'refund_requested'].includes(row.bookingStatus) ||
@@ -1067,7 +1067,7 @@ export function DashboardPage() {
             <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">Ticket Tiers â€” {reconciliation.event.title}</h3>
+                  <h3 className="text-base font-bold text-slate-900">Ticket Tiers — {reconciliation.event.title}</h3>
                   <p className="text-xs text-slate-500">Edit prices, caps, or max tickets per user anytime.</p>
                 </div>
                 <button
@@ -1089,7 +1089,7 @@ export function DashboardPage() {
                     <div className="min-w-0">
                       <div className="font-bold text-slate-900 truncate">{tt.name}</div>
                       <div className="text-xs text-slate-500 tabular-nums mt-0.5">
-                        {Number(tt.price) === 0 ? 'FREE' : `â‚¹${tt.price}`} Â· {tt.remaining ?? tt.quantityCap} left of {tt.quantityCap} Â· Max {tt.maxPerUser ?? 10}/user
+                        {Number(tt.price) === 0 ? 'FREE' : `₹${tt.price}`} · {tt.remaining ?? tt.quantityCap} left of {tt.quantityCap} · Max {tt.maxPerUser ?? 10}/user
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
@@ -1174,11 +1174,11 @@ export function DashboardPage() {
                     onChange={(e) => setPromoType(e.target.value as 'percent' | 'flat')}
                   >
                     <option value="percent">% Off</option>
-                    <option value="flat">â‚¹ Flat Off</option>
+                    <option value="flat">₹ Flat Off</option>
                   </select>
                 </label>
                 <label>
-                  Discount ({promoType === 'percent' ? '%' : 'â‚¹'})
+                  Discount ({promoType === 'percent' ? '%' : '₹'})
                   <input
                     className={`mt-1 tabular-nums ${lightInputCls}`}
                     type="text"
@@ -1233,13 +1233,13 @@ export function DashboardPage() {
                         <div className="flex items-center gap-2">
                           <span className="font-mono text-xs font-bold text-violet-700">{p.code}</span>
                           <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700">
-                            {p.discountType === 'percent' ? `${p.discountValue}% off` : `â‚¹${p.discountValue} off`}
+                            {p.discountType === 'percent' ? `${p.discountValue}% off` : `₹${p.discountValue} off`}
                           </span>
                         </div>
                         <div className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
                           Used: {p.usedCount}
                           {p.maxUses ? ` / ${p.maxUses}` : ' (unlimited)'}
-                          {p.ambassadorName ? ` Â· ${p.ambassadorName}` : ''}
+                          {p.ambassadorName ? ` · ${p.ambassadorName}` : ''}
                         </div>
                       </div>
                       <button
@@ -1310,7 +1310,7 @@ export function DashboardPage() {
               </label>
               <label className="!text-slate-600">
                 Password
-                <input className={`mt-1 ${lightInputCls}`} type="password" value={volPass} onChange={(e) => setVolPass(e.target.value)} required minLength={6} placeholder="â€¢â€¢â€¢â€¢â€¢â€¢" />
+                <input className={`mt-1 ${lightInputCls}`} type="password" value={volPass} onChange={(e) => setVolPass(e.target.value)} required minLength={6} placeholder="••••••" />
               </label>
               <button
                 className="h-[42px] rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white hover:bg-violet-500"
@@ -1360,7 +1360,7 @@ export function DashboardPage() {
         ) : null}
       </main>
 
-      {/* RIGHT RAIL (Collapsible Profile, Events & Alerts â€” Applify Style) */}
+      {/* RIGHT RAIL (Collapsible Profile, Events & Alerts — Applify Style) */}
       <AnimatePresence initial={false}>
         {rightOpen && (
           <motion.aside
@@ -1429,7 +1429,7 @@ export function DashboardPage() {
                         className={`flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition ${
                           isLive ? 'bg-white/30 justify-end' : 'bg-black/25 justify-start'
                         }`}
-                        title={isLive ? 'Live â€” click to pause' : 'Paused â€” click to resume'}
+                        title={isLive ? 'Live — click to pause' : 'Paused — click to resume'}
                       >
                         <span className="h-4 w-4 rounded-full bg-white shadow" />
                       </button>
@@ -1555,7 +1555,7 @@ export function DashboardPage() {
                   <div>
                     <div className="font-semibold text-slate-900">Daily Settlement</div>
                     <div className="text-slate-500">
-                      Settled: â‚¹{settlement?.settledToday ?? 0} Â· Pending: â‚¹{settlement?.pendingSettlement ?? 0}
+                      Settled: ₹{settlement?.settledToday ?? 0} · Pending: ₹{settlement?.pendingSettlement ?? 0}
                     </div>
                   </div>
                 </div>
@@ -1596,7 +1596,7 @@ export function DashboardPage() {
                   <input className={`mt-1 ${lightInputCls}`} value={tierModal.name} onChange={(e) => setTierModal({ ...tierModal, name: e.target.value })} required />
                 </label>
                 <label className="!text-slate-600">
-                  Price (â‚¹)
+                  Price (₹)
                   <input
                     className={`mt-1 tabular-nums ${lightInputCls}`}
                     type="text"
@@ -1620,7 +1620,7 @@ export function DashboardPage() {
                   />
                 </label>
                 <label className="!text-slate-600">
-                  Max Tickets / User (1â€“50)
+                  Max Tickets / User (1–50)
                   <input
                     className={`mt-1 tabular-nums ${lightInputCls}`}
                     type="text"
@@ -1666,7 +1666,7 @@ export function DashboardPage() {
                 </button>
               </div>
               <p className="mt-2 text-sm text-slate-600">
-                Refund <span className="font-semibold text-slate-900">{refundTarget.buyerName}</span> (â‚¹{refundTarget.expectedAmount})?
+                Refund <span className="font-semibold text-slate-900">{refundTarget.buyerName}</span> (₹{refundTarget.expectedAmount})?
               </p>
               <label className="mt-3 !text-slate-600">
                 Refund Reason (required for audit)
@@ -1801,7 +1801,7 @@ export function DashboardPage() {
                     className={`mt-1 ${lightInputCls}`}
                     value={broadcastModal.subject}
                     onChange={(e) => setBroadcastModal({ ...broadcastModal, subject: e.target.value })}
-                    placeholder="Gate opens at 5:30 PM â€” bring College ID"
+                    placeholder="Gate opens at 5:30 PM — bring College ID"
                     required
                     minLength={3}
                   />
@@ -1962,7 +1962,7 @@ export function DashboardPage() {
 function IndianRupeeIcon() {
   return (
     <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-violet-700 text-xs font-bold">
-      â‚¹
+      ₹
     </div>
   );
 }

@@ -1,4 +1,4 @@
-﻿import { ReactNode } from 'react';
+import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -26,7 +26,7 @@ export function PrivacyPolicyPage() {
   return (
     <LegalShell title="Privacy Policy" updated="December 2026">
       <p>
-        TIXLO collects only the information needed to issue event tickets, verify entry at the venue gate, and
+        Tixlo collects only the information needed to issue event tickets, verify entry at the venue gate, and
         process organizer refunds.
       </p>
       <h2 className="text-base font-bold text-slate-900 pt-2">1. Information We Collect</h2>
@@ -36,7 +36,7 @@ export function PrivacyPolicyPage() {
       </p>
       <h2 className="text-base font-bold text-slate-900 pt-2">2. Payments</h2>
       <p>
-        Online payments are processed securely by Razorpay. TIXLO does not store your card numbers, UPI PINs, or
+        Online payments are processed securely by Razorpay. Tixlo does not store your card numbers, UPI PINs, or
         bank passwords on our servers.
       </p>
       <h2 className="text-base font-bold text-slate-900 pt-2">3. Gate Check-In &amp; Offline Manifest</h2>
@@ -51,7 +51,7 @@ export function PrivacyPolicyPage() {
 export function TermsPage() {
   return (
     <LegalShell title="Terms & Conditions" updated="December 2026">
-      <p>By using TIXLO to organize an event or purchase tickets, you agree to the following terms:</p>
+      <p>By using Tixlo to organize an event or purchase tickets, you agree to the following terms:</p>
       <h2 className="text-base font-bold text-slate-900 pt-2">1. Ticket Validity &amp; Entry</h2>
       <p>
         Each QR pass is valid for single-entry verification up to the quantity printed on the booking. Duplicate or
@@ -90,7 +90,7 @@ export function RefundPolicyPage() {
       <h2 className="text-base font-bold text-slate-900 pt-2">3. Settlement Timeline</h2>
       <p>
         Once approved by the organizer, refunds are initiated via Razorpay to the original payment method and typically
-        reflect in 5â€“7 business days depending on your bank.
+        reflect in 5–7 business days depending on your bank.
       </p>
     </LegalShell>
   );
@@ -100,7 +100,7 @@ export function ContactPage() {
   return (
     <LegalShell title="Contact Us">
       <p>
-        Need help with a ticket booking, refund status, or setting up TIXLO for your fest or event? Reach out to
+        Need help with a ticket booking, refund status, or setting up Tixlo for your fest or event? Reach out to
         us:
       </p>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-2">
@@ -117,12 +117,12 @@ export function ContactPage() {
             <Phone size={15} className="text-violet-600" /> Phone / WhatsApp
           </div>
           <a
-            href="https://wa.me/919431654508?text=Hi%20TIXLO%20Support%2C%20I%20need%20help"
+            href="https://wa.me/919431654508?text=Hi%20Tixlo%20Support%2C%20I%20need%20help"
             target="_blank"
             rel="noreferrer"
             className="inline-block text-xs font-medium text-violet-600 hover:underline"
           >
-            +91 94316 54508 (Monâ€“Sat, 10 AM â€“ 6 PM IST)
+            +91 94316 54508 (Mon–Sat, 10 AM – 6 PM IST)
           </a>
         </div>
       </div>
@@ -130,7 +130,7 @@ export function ContactPage() {
         <div className="flex items-center gap-2 font-semibold text-slate-900">
           <MapPin size={15} className="text-violet-600" /> Operating Address
         </div>
-        <p className="text-xs text-slate-600">TIXLO Events Tech, Ahmedabad, Gujarat, India</p>
+        <p className="text-xs text-slate-600">Tixlo Events Tech, Ahmedabad, Gujarat, India</p>
       </div>
     </LegalShell>
   );

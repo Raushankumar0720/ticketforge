@@ -1,4 +1,4 @@
-﻿import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ShieldCheck, Ticket } from 'lucide-react';
 import { getStoredUser } from '../services/api';
 
@@ -15,7 +15,7 @@ export function Footer() {
               <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-sm">
                 <Ticket size={16} />
               </span>
-              <span>TIXLO</span>
+              <span>Tixlo</span>
             </Link>
 
             <p className="max-w-xs text-sm leading-relaxed text-slate-600">
@@ -116,10 +116,10 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="mt-10 border-t border-slate-100 pt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-slate-500">
-          <span>Â© {new Date().getFullYear()} TIXLO. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} Tixlo. All rights reserved.</span>
           <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-400">
-            <span>UPI Â· Cards Â· Netbanking</span>
-            <span>â€¢</span>
+            <span>UPI · Cards · Netbanking</span>
+            <span>•</span>
             <span>Offline QR Ready</span>
           </div>
         </div>

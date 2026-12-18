@@ -1,4 +1,4 @@
-﻿import QRCode from 'qrcode';
+import QRCode from 'qrcode';
 
 interface TicketPassParams {
   bookingId: string;
@@ -40,7 +40,7 @@ async function renderTicketCanvas(params: TicketPassParams): Promise<HTMLCanvasE
 
   ctx.fillStyle = '#94a3b8';
   ctx.font = '15px sans-serif';
-  ctx.fillText(`${params.tierName}  Â·  ${params.buyerName}`, 28, 106);
+  ctx.fillText(`${params.tierName}  ·  ${params.buyerName}`, 28, 106);
 
   // QR white box
   ctx.fillStyle = '#ffffff';
@@ -157,7 +157,7 @@ export async function downloadEventPosterPng(params: {
 
   ctx.fillStyle = '#818cf8';
   ctx.font = 'bold 14px sans-serif';
-  ctx.fillText('SCAN TO BOOK TICKETS Â· TIXLO', 36, 52);
+  ctx.fillText('SCAN TO BOOK TICKETS · TIXLO', 36, 52);
 
   ctx.fillStyle = '#f8fafc';
   ctx.font = 'bold 26px sans-serif';
@@ -165,7 +165,7 @@ export async function downloadEventPosterPng(params: {
 
   ctx.fillStyle = '#94a3b8';
   ctx.font = '15px sans-serif';
-  ctx.fillText(`${params.venue} Â· ${new Date(params.eventDate).toLocaleDateString()}`, 36, 124);
+  ctx.fillText(`${params.venue} · ${new Date(params.eventDate).toLocaleDateString()}`, 36, 124);
 
   ctx.fillStyle = '#ffffff';
   ctx.beginPath();
@@ -182,7 +182,7 @@ export async function downloadEventPosterPng(params: {
 
   ctx.fillStyle = '#34d399';
   ctx.font = 'bold 16px sans-serif';
-  ctx.fillText('Instant QR Pass Â· Zero Gate Hassle', 36, 535);
+  ctx.fillText('Instant QR Pass · Zero Gate Hassle', 36, 535);
 
   ctx.fillStyle = '#64748b';
   ctx.font = '12px monospace';

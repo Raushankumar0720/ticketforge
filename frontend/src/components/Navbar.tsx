@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Ticket, LogOut, ShieldCheck, LayoutDashboard, PlusCircle, Search, X, Menu, Calendar } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -61,7 +61,7 @@ export function Navbar() {
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-sm">
               <Ticket size={16} />
             </div>
-            <span>TIXLO</span>
+            <span>Tixlo</span>
           </Link>
 
           {/* Desktop Navigation */}

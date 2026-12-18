@@ -1,4 +1,4 @@
-﻿import ExcelJS from 'exceljs';
+import ExcelJS from 'exceljs';
 import { prisma } from '../lib/prisma';
 import { logger } from '../config/logger';
 import { AppError } from '../middleware/errorHandler';
@@ -39,7 +39,7 @@ export interface ReconciliationRow {
 }
 
 function formatIst(date: Date | null | undefined): string {
-  if (!date) return 'â€”';
+  if (!date) return '—';
   return new Date(date).toLocaleString('en-IN', {
     timeZone: 'Asia/Kolkata',
     dateStyle: 'medium',
@@ -60,7 +60,7 @@ export function classifyRow(row: {
     const kind = paidAmount < expectedAmount ? 'Underpaid' : 'Overpaid';
     return {
       classification: 'amount_mismatch',
-      reason: `${kind} by â‚¹${Math.abs(Number(diff)).toFixed(2)} (expected â‚¹${expectedAmount.toFixed(2)}, paid â‚¹${paidAmount.toFixed(2)})`,
+      reason: `${kind} by ₹${Math.abs(Number(diff)).toFixed(2)} (expected ₹${expectedAmount.toFixed(2)}, paid ₹${paidAmount.toFixed(2)})`,
     };
   }
 
@@ -299,7 +299,7 @@ function styleHeaderRow(row: ExcelJS.Row) {
 export async function buildReconciliationWorkbook(eventId: string, orgId: string) {
   const data = await getEventReconciliation(eventId, orgId);
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = 'TIXLO';
+  workbook.creator = 'Tixlo';
   workbook.created = new Date();
 
   // Sheet 1: Summary + Ticket Tier Breakdown
@@ -317,7 +317,7 @@ export async function buildReconciliationWorkbook(eventId: string, orgId: string
   styleHeaderRow(summarySheet.getRow(1));
 
   summarySheet.addRows([
-    { col1: 'Organization', col2: data.event.org?.name ?? 'â€”' },
+    { col1: 'Organization', col2: data.event.org?.name ?? '—' },
     { col1: 'Event Title', col2: data.event.title },
     { col1: 'Event Date (IST)', col2: formatIst(data.event.eventDate) },
     { col1: 'Venue', col2: data.event.venue },
@@ -403,13 +403,13 @@ export async function buildReconciliationWorkbook(eventId: string, orgId: string
 
   const toExportRow = (r: ReconciliationRow) => ({
     ...r,
-    razorpayOrderId: r.razorpayOrderId ?? 'â€”',
-    razorpayPaymentId: r.razorpayPaymentId ?? 'â€”',
-    paymentStatus: r.paymentStatus ?? 'â€”',
+    razorpayOrderId: r.razorpayOrderId ?? '—',
+    razorpayPaymentId: r.razorpayPaymentId ?? '—',
+    paymentStatus: r.paymentStatus ?? '—',
     reconciledLabel: r.reconciled ? 'Yes' : 'No',
     settledAtIst: formatIst(r.settledAt),
     checkedInLabel: r.checkedIn ? 'Yes' : 'No',
-    gateLabel: r.gateLabel ?? 'â€”',
+    gateLabel: r.gateLabel ?? '—',
     scannedAtIst: formatIst(r.scannedAt),
     bookedAtIst: formatIst(r.createdAt),
   });
@@ -425,7 +425,7 @@ export async function buildReconciliationWorkbook(eventId: string, orgId: string
       for (const colKey of ['unitPrice', 'expectedAmount', 'paidAmount']) {
         const cell = added.getCell(colKey);
         if (typeof cell.value === 'number') {
-          cell.numFmt = 'â‚¹#,##0.00';
+          cell.numFmt = '₹#,##0.00';
         }
       }
       if (
