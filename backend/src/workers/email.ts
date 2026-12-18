@@ -31,6 +31,35 @@ interface MailPayload {
 async function deliverMail(payload: MailPayload): Promise<{ deliveredVia: string; messageId?: string; previewUrl?: string | false }> {
   const fromAddress = getFromAddress();
 
+  if (process.env.EMAIL_WEBHOOK_URL) {
+    const res = await fetch(process.env.EMAIL_WEBHOOK_URL.trim(), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        secret: process.env.EMAIL_WEBHOOK_SECRET || '',
+        to: payload.to,
+        subject: payload.subject,
+        text: payload.text,
+        html: payload.html,
+        qrBase64: payload.qrPngBuffer ? payload.qrPngBuffer.toString('base64') : null,
+        qrFilename: payload.qrFilename || null,
+      }),
+    });
+    const text = await res.text();
+    if (!res.ok) {
+      throw new Error(`Email webhook ${res.status}: ${text}`);
+    }
+    try {
+      const parsed = JSON.parse(text) as { ok?: boolean; error?: string };
+      if (parsed.ok === false) {
+        throw new Error(`Email webhook error: ${parsed.error || text}`);
+      }
+    } catch (err) {
+      if (err instanceof Error && err.message.startsWith('Email webhook error:')) throw err;
+    }
+    return { deliveredVia: 'gmail-webhook' };
+  }
+
   if (process.env.BREVO_API_KEY) {
     const res = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
