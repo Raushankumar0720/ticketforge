@@ -1,4 +1,4 @@
-import { Worker, Job } from 'bullmq';
+﻿import { Worker, Job } from 'bullmq';
 import nodemailer, { type Transporter } from 'nodemailer';
 import QRCode from 'qrcode';
 import { redis } from '../config/redis';
@@ -48,21 +48,21 @@ export function startEmailWorker() {
         const { to, buyerName, eventTitle, tierName, eventSlug } = job.data as WaitlistEmailJob;
         const transporter = await getTransporter();
         if (!transporter || !to.includes('@')) {
-          logger.info({ to, eventTitle, tierName, eventSlug }, '📧 [Console Waitlist Alert] Spot opened');
+          logger.info({ to, eventTitle, tierName, eventSlug }, 'ðŸ“§ [Console Waitlist Alert] Spot opened');
           return { deliveredVia: 'console' };
         }
         const fromAddress = process.env.SMTP_USER
-          ? `"TicketForge" <${process.env.SMTP_USER}>`
-          : '"TicketForge" <tickets@ticketforge.local>';
+          ? `"TIXLO" <${process.env.SMTP_USER}>`
+          : '"TIXLO" <tickets@TIXLO.local>';
         const link = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/e/${eventSlug}?waitlist=true`;
         await transporter.sendMail({
           from: fromAddress,
           to,
           subject: `A spot opened for ${eventTitle} (${tierName})!`,
-          text: `Hi ${buyerName},\n\nGood news! A ticket spot just opened up for ${eventTitle} — ${tierName}.\n\nBook now before it sells out: ${link}`,
+          text: `Hi ${buyerName},\n\nGood news! A ticket spot just opened up for ${eventTitle} â€” ${tierName}.\n\nBook now before it sells out: ${link}`,
           html: `
             <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">
-              <h2 style="margin-top:0;color:#4f46e5;">Spot Available — ${eventTitle}</h2>
+              <h2 style="margin-top:0;color:#4f46e5;">Spot Available â€” ${eventTitle}</h2>
               <p>Hi <strong>${buyerName}</strong>,</p>
               <p>A ticket just became available for <strong>${tierName}</strong>.</p>
               <p><a href="${link}" style="display:inline-block;background:#7c3aed;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600;">Book Ticket Now</a></p>
@@ -76,23 +76,23 @@ export function startEmailWorker() {
         const { to, buyerName, eventTitle, subject, message } = job.data as BroadcastEmailJob;
         const transporter = await getTransporter();
         if (!transporter || !to.includes('@')) {
-          logger.info({ to, eventTitle, subject }, '📧 [Console Broadcast] Event update');
+          logger.info({ to, eventTitle, subject }, 'ðŸ“§ [Console Broadcast] Event update');
           return { deliveredVia: 'console' };
         }
         const fromAddress = process.env.SMTP_USER
-          ? `"TicketForge" <${process.env.SMTP_USER}>`
-          : '"TicketForge" <tickets@ticketforge.local>';
+          ? `"TIXLO" <${process.env.SMTP_USER}>`
+          : '"TIXLO" <tickets@TIXLO.local>';
         await transporter.sendMail({
           from: fromAddress,
           to,
           subject: `[${eventTitle}] ${subject}`,
-          text: `Hi ${buyerName},\n\n${message}\n\n— ${eventTitle} Team via TicketForge`,
+          text: `Hi ${buyerName},\n\n${message}\n\nâ€” ${eventTitle} Team via TIXLO`,
           html: `
             <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">
-              <h2 style="margin-top:0;color:#4f46e5;">${eventTitle} — Update</h2>
+              <h2 style="margin-top:0;color:#4f46e5;">${eventTitle} â€” Update</h2>
               <p>Hi <strong>${buyerName}</strong>,</p>
               <p style="white-space:pre-line;color:#334155;font-size:14px;">${message.replace(/</g, '&lt;')}</p>
-              <p style="font-size:12px;color:#64748b;margin-top:16px;">Sent by the event organizer via TicketForge.</p>
+              <p style="font-size:12px;color:#64748b;margin-top:16px;">Sent by the event organizer via TIXLO.</p>
             </div>
           `,
         });
@@ -106,14 +106,14 @@ export function startEmailWorker() {
       if (!transporter || !buyerContact.includes('@')) {
         logger.info(
           { bookingId, buyerContact, eventTitle, ticketName, quantity, amount, qrPayload },
-          '📧 [Console Ticket Delivery] Ticket confirmed',
+          'ðŸ“§ [Console Ticket Delivery] Ticket confirmed',
         );
         return { deliveredVia: 'console' };
       }
 
       const fromAddress = process.env.SMTP_USER
-        ? `"TicketForge" <${process.env.SMTP_USER}>`
-        : '"TicketForge" <tickets@ticketforge.local>';
+        ? `"TIXLO" <${process.env.SMTP_USER}>`
+        : '"TIXLO" <tickets@TIXLO.local>';
 
       let qrPngBuffer: Buffer | null = null;
       try {
@@ -130,21 +130,21 @@ export function startEmailWorker() {
         from: fromAddress,
         to: buyerContact,
         subject: `Your Ticket for ${eventTitle} (${ticketName} x${quantity})`,
-        text: `Hi ${buyerName},\n\nYour booking (${bookingId}) for ${eventTitle} - ${ticketName} (Quantity: ${quantity}, Total: ₹${amount}) is confirmed!\n\nOffline QR Token:\n${qrPayload}\n\nShow this QR at the gate.`,
+        text: `Hi ${buyerName},\n\nYour booking (${bookingId}) for ${eventTitle} - ${ticketName} (Quantity: ${quantity}, Total: â‚¹${amount}) is confirmed!\n\nOffline QR Token:\n${qrPayload}\n\nShow this QR at the gate.`,
         html: `
           <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">
-            <h2 style="margin-top:0;color:#4f46e5;">TicketForge — Ticket Confirmed</h2>
+            <h2 style="margin-top:0;color:#4f46e5;">TIXLO â€” Ticket Confirmed</h2>
             <p>Hi <strong>${buyerName}</strong>,</p>
             <p>Your booking for <strong>${eventTitle}</strong> is confirmed:</p>
             <ul style="padding-left:18px;color:#334155;font-size:14px;">
               <li><strong>Tier:</strong> ${ticketName}</li>
               <li><strong>Quantity:</strong> ${quantity} ticket${quantity > 1 ? 's' : ''}</li>
-              <li><strong>Total Paid:</strong> ₹${amount}</li>
+              <li><strong>Total Paid:</strong> â‚¹${amount}</li>
               <li><strong>Booking ID:</strong> <code>${bookingId}</code></li>
             </ul>
             ${
               qrPngBuffer
-                ? `<div style="text-align:center;margin:16px 0;"><img src="cid:ticketforge-qr" alt="Gate QR Pass" style="width:200px;height:200px;border-radius:10px;border:1px solid #e2e8f0;" /></div>`
+                ? `<div style="text-align:center;margin:16px 0;"><img src="cid:TIXLO-qr" alt="Gate QR Pass" style="width:200px;height:200px;border-radius:10px;border:1px solid #e2e8f0;" /></div>`
                 : ''
             }
             <div style="background:#f8fafc;padding:12px;border-radius:8px;word-break:break-all;font-family:monospace;font-size:12px;margin-top:12px;">
@@ -159,7 +159,7 @@ export function startEmailWorker() {
                 {
                   filename: `ticket-${bookingId.slice(0, 8)}.png`,
                   content: qrPngBuffer,
-                  cid: 'ticketforge-qr',
+                  cid: 'TIXLO-qr',
                 },
               ],
             }

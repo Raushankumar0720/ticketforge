@@ -1,4 +1,4 @@
-import { logger } from '../config/logger';
+﻿import { logger } from '../config/logger';
 import { prisma } from '../lib/prisma';
 import { redis } from '../config/redis';
 import { startHoldExpiryWorker } from './holdExpiry';
@@ -6,7 +6,7 @@ import { startEmailWorker } from './email';
 import { startSettlementWorker } from './settlement';
 
 async function bootstrapWorkers() {
-  logger.info('Starting TicketForge BullMQ workers...');
+  logger.info('Starting TIXLO BullMQ workers...');
   const workers = [
     startHoldExpiryWorker(),
     startEmailWorker(),

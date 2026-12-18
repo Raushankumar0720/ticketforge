@@ -1,4 +1,4 @@
-import app from './app';
+﻿import app from './app';
 import { env } from './config/env';
 import { logger } from './config/logger';
 import { prisma } from './lib/prisma';
@@ -39,7 +39,7 @@ const inProcessWorkers: Array<{ close: () => Promise<void> }> = [];
 
 const server = app.listen(env.PORT, async () => {
   logRegisteredRoutes();
-  logger.info(`🚀 TicketForge API running on http://localhost:${env.PORT}`);
+  logger.info(`ðŸš€ TIXLO API running on http://localhost:${env.PORT}`);
   if (env.RUN_WORKERS_IN_PROCESS === 'true') {
     try {
       inProcessWorkers.push(startHoldExpiryWorker(), startEmailWorker(), await startSettlementWorker());

@@ -1,6 +1,6 @@
-{
-  "name": "TicketForge",
-  "short_name": "TicketForge",
+﻿{
+  "name": "TIXLO",
+  "short_name": "TIXLO",
   "description": "Sell tickets, get paid every morning, and run your gate with zero internet.",
   "start_url": "/",
   "display": "standalone",

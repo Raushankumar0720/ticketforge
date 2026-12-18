@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+﻿import { FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -180,7 +180,7 @@ export function AuthPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   minLength={6}
-                  placeholder="••••••"
+                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢"
                 />
                 <button
                   type="button"
@@ -227,7 +227,7 @@ export function AuthPage() {
           </ul>
 
           <a
-            href="https://wa.me/919431654508?text=Hi%20TicketForge%20team%2C%20I%20need%20help%20with%20fest%20KYC%20onboarding"
+            href="https://wa.me/919431654508?text=Hi%20TIXLO%20team%2C%20I%20need%20help%20with%20fest%20KYC%20onboarding"
             target="_blank"
             rel="noreferrer"
             className="mt-6 inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100"

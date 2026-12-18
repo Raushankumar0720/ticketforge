@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ticketforge-v2';
+﻿const CACHE_NAME = 'TIXLO-v2';
 const APP_SHELL = ['/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {

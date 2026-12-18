@@ -1,9 +1,9 @@
-# TicketForge
+﻿# Tixlo
 
-[![CI](https://github.com/Raushankumar0720/ticketforge/actions/workflows/ci.yml/badge.svg)](https://github.com/Raushankumar0720/ticketforge/actions/workflows/ci.yml)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-ticketforge--07.vercel.app-7c3aed?style=flat-square)](https://ticketforge-07.vercel.app)
+[![CI](https://github.com/Raushankumar0720/tixlo/actions/workflows/ci.yml/badge.svg)](https://github.com/Raushankumar0720/tixlo/actions/workflows/ci.yml)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-tixlo.vercel.app-7c3aed?style=flat-square)](https://tixlo.vercel.app)
 
-**TicketForge** is a production-ready event ticketing, Razorpay payment automation, and offline-first QR check-in platform built for college fests and independent organizers.
+**Tixlo** is a production-ready event ticketing, Razorpay payment automation, and offline-first QR check-in platform built for college fests and independent organizers.
 
 ## Live Screenshots
 
@@ -23,26 +23,26 @@
 
 ## Project Structure
 ```
-ticketforge/
-├─ .github/workflows/     # GitHub Actions CI (backend Jest + tsc, frontend Vite build)
-├─ backend/               # Node.js + Express + TypeScript API
-│   ├─ prisma/
-│   │   └─ schema.prisma  # PostgreSQL schema (User, Organization, Event, TicketType, Booking, Payment, CheckIn)
-│   ├─ src/
-│   │   ├─ app.ts         # Express, Helmet, CORS, rate limiting, webhook raw body
-│   │   ├─ server.ts      # HTTP server + graceful SIGTERM shutdown
-│   │   ├─ routes/        # auth, event, booking, payment, organizer, gate, health
-│   │   ├─ services/      # bookingService (FOR UPDATE locks), payment, reconciliation, waitlist
-│   │   ├─ workers/       # BullMQ email & holdExpiry workers (with 2-min fallback sweep)
-│   │   ├─ lib/           # prisma, qrSigner (HMAC-SHA256)
-│   │   └─ config/        # env, logger, redis, queue
-│   └─ tests/             # Jest unit & concurrency test suites
-└─ frontend/              # React + TypeScript + Vite PWA
-    ├─ public/
-    │   └─ sw.js          # Network-first HTML + offline asset caching
-    └─ src/
-        ├─ routes/        # LandingPage, AuthPage, DashboardPage, TicketPurchasePage, CheckInPage, LookupPage
-        ├─ components/    # Navbar, Footer, TicketForm, Razorpay checkout helpers
-        ├─ services/      # API client
-        └─ utils/         # IndexedDB offline manifest/check-in store
+Tixlo/
+â”œâ”€ .github/workflows/     # GitHub Actions CI (backend Jest + tsc, frontend Vite build)
+â”œâ”€ backend/               # Node.js + Express + TypeScript API
+â”‚   â”œâ”€ prisma/
+â”‚   â”‚   â””â”€ schema.prisma  # PostgreSQL schema (User, Organization, Event, TicketType, Booking, Payment, CheckIn)
+â”‚   â”œâ”€ src/
+â”‚   â”‚   â”œâ”€ app.ts         # Express, Helmet, CORS, rate limiting, webhook raw body
+â”‚   â”‚   â”œâ”€ server.ts      # HTTP server + graceful SIGTERM shutdown
+â”‚   â”‚   â”œâ”€ routes/        # auth, event, booking, payment, organizer, gate, health
+â”‚   â”‚   â”œâ”€ services/      # bookingService (FOR UPDATE locks), payment, reconciliation, waitlist
+â”‚   â”‚   â”œâ”€ workers/       # BullMQ email & holdExpiry workers (with 2-min fallback sweep)
+â”‚   â”‚   â”œâ”€ lib/           # prisma, qrSigner (HMAC-SHA256)
+â”‚   â”‚   â””â”€ config/        # env, logger, redis, queue
+â”‚   â””â”€ tests/             # Jest unit & concurrency test suites
+â””â”€ frontend/              # React + TypeScript + Vite PWA
+    â”œâ”€ public/
+    â”‚   â””â”€ sw.js          # Network-first HTML + offline asset caching
+    â””â”€ src/
+        â”œâ”€ routes/        # LandingPage, AuthPage, DashboardPage, TicketPurchasePage, CheckInPage, LookupPage
+        â”œâ”€ components/    # Navbar, Footer, TicketForm, Razorpay checkout helpers
+        â”œâ”€ services/      # API client
+        â””â”€ utils/         # IndexedDB offline manifest/check-in store
 ```
