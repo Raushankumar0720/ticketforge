@@ -6,10 +6,10 @@ export function TixloLogo({ size = 'md' }: { size?: 'sm' | 'md' }) {
   const gradId2 = size === 'sm' ? 'tixloStubB-sm' : 'tixloStubB-md';
 
   return (
-    <span className={`inline-flex items-center gap-2.5 font-extrabold tracking-tight text-[#0B0D23] ${textCls}`}>
+    <span className={`inline-flex items-center gap-2.5 font-extrabold tracking-tight text-slate-900 ${textCls}`}>
       <span
         aria-hidden="true"
-        className={`flex ${iconBox} items-center justify-center rounded-xl bg-[#0B0D23] shadow-sm`}
+        className={`flex ${iconBox} items-center justify-center rounded-xl bg-[#0B0D23] ring-1 ring-slate-900/10 dark:ring-white/15 shadow-sm`}
       >
         <svg width={markSize} height={markSize} viewBox="0 0 64 64" fill="none">
           <defs>

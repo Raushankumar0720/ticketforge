@@ -11,7 +11,7 @@
       <stop offset="100%" stop-color="#7C3AED" />
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="#0B0D23" />
+  <rect width="64" height="64" rx="16" fill="#0B0D23" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5" />
   <path d="M11 45 L45 11 L53 19 L19 53 Z" fill="url(#tixloStubA)" opacity="0.9" />
   <path d="M19 11 L53 45 L45 53 L11 19 Z" fill="url(#tixloStubB)" opacity="0.9" />
   <circle cx="14.5" cy="14.5" r="3.4" fill="#0B0D23" />
