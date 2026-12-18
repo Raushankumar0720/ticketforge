@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Ticket, LogOut, ShieldCheck, LayoutDashboard, PlusCircle, Search, X, Menu, Calendar } from 'lucide-react';
+import { LogOut, ShieldCheck, LayoutDashboard, PlusCircle, Search, X, Menu, Calendar } from 'lucide-react';
+import { TixloLogo } from './TixloLogo';
 import { AnimatePresence, motion } from 'motion/react';
 import { toast } from 'sonner';
 import { clearAuth, getStoredUser } from '../services/api';
@@ -57,11 +58,8 @@ export function Navbar() {
     <>
       <nav className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Link to="/" className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-slate-900">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-sm">
-              <Ticket size={16} />
-            </div>
-            <span>Tixlo</span>
+          <Link to="/" className="flex items-center">
+            <TixloLogo />
           </Link>
 
           {/* Desktop Navigation */}

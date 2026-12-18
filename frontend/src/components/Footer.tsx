@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
-import { ShieldCheck, Ticket } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
+import { TixloLogo } from './TixloLogo';
 import { getStoredUser } from '../services/api';
 
 export function Footer() {
@@ -11,11 +12,8 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           {/* Brand Column */}
           <div className="md:col-span-5 space-y-4">
-            <Link to="/" className="inline-flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-slate-900">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-sm">
-                <Ticket size={16} />
-              </span>
-              <span>Tixlo</span>
+            <Link to="/" className="inline-flex items-center">
+              <TixloLogo />
             </Link>
 
             <p className="max-w-xs text-sm leading-relaxed text-slate-600">
