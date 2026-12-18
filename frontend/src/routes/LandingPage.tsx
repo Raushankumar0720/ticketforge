@@ -53,6 +53,7 @@ export function LandingPage() {
   const user = getStoredUser();
   const { hash } = useLocation();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [eventsLoading, setEventsLoading] = useState(true);
   const [liveEvents, setLiveEvents] = useState<
     Array<{
       id: string;
@@ -71,7 +72,8 @@ export function LandingPage() {
     api
       .listPublicEvents()
       .then((res) => setLiveEvents(res.events || []))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setEventsLoading(false));
   }, []);
 
   useEffect(() => {
@@ -224,7 +226,7 @@ export function LandingPage() {
       </section>
 
       {/* Live Upcoming Events Directory */}
-      {liveEvents.length > 0 && (
+      {(eventsLoading || liveEvents.length > 0) && (
         <section id="events" className="space-y-4 scroll-mt-20">
           <div className="flex items-center justify-between">
             <div>
@@ -235,7 +237,33 @@ export function LandingPage() {
               Find existing pass →
             </Link>
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {eventsLoading ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 animate-pulse">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="h-3.5 w-24 rounded bg-slate-200" />
+                      <div className="h-5 w-16 rounded-full bg-slate-100" />
+                    </div>
+                    <div className="h-5 w-3/4 rounded bg-slate-200" />
+                    <div className="space-y-1.5">
+                      <div className="h-3.5 w-32 rounded bg-slate-100" />
+                      <div className="h-3.5 w-44 rounded bg-slate-100" />
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between border-t border-slate-100 pt-3">
+                    <div className="h-3.5 w-20 rounded bg-slate-100" />
+                    <div className="h-3.5 w-12 rounded bg-slate-200" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {liveEvents.slice(0, 6).map((ev) => (
               <Link
                 key={ev.id}
@@ -277,7 +305,8 @@ export function LandingPage() {
                 </div>
               </Link>
             ))}
-          </div>
+            </div>
+          )}
         </section>
       )}
 
