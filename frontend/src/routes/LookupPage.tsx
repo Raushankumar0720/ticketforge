@@ -148,7 +148,7 @@ export function LookupPage() {
             <span className="tabular-nums font-bold text-slate-900">₹{b.amount}</span>
             <button
               type="button"
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
               onClick={() => copyText(b.id, `id-${b.id}`, 'Booking ID')}
             >
               {copiedId === `id-${b.id}` ? <Check size={12} /> : <Copy size={12} />}
@@ -158,7 +158,7 @@ export function LookupPage() {
               <>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1 text-xs font-medium text-violet-700 hover:bg-violet-100"
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-xs font-medium text-violet-700 hover:bg-violet-100"
                   onClick={() => {
                     setTransferBookingId(transferBookingId === b.id ? null : b.id);
                     setRefundBookingId(null);
@@ -170,7 +170,7 @@ export function LookupPage() {
                 </button>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-600 hover:bg-rose-100"
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-100"
                   onClick={() => {
                     setRefundBookingId(refundBookingId === b.id ? null : b.id);
                     setTransferBookingId(null);

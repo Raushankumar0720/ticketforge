@@ -8,6 +8,10 @@ import { logger } from '../config/logger';
 const isPlaceholderKey =
   env.RAZORPAY_KEY_ID.includes('placeholder') || env.RAZORPAY_KEY_ID === 'your_key_id';
 
+if (env.NODE_ENV === 'production' && isPlaceholderKey) {
+  throw new Error('RAZORPAY_KEY_ID cannot use a placeholder key in production');
+}
+
 const razorpayClient = isPlaceholderKey
   ? null
   : new Razorpay({

@@ -402,7 +402,9 @@ router.get('/live-stream', async (req: Request, res: Response, next: NextFunctio
 
     await sendSnapshot();
     const interval = setInterval(() => {
-      sendSnapshot().catch(() => {});
+      sendSnapshot().catch(() => {
+        if (!res.writableEnded) res.write(': keep-alive\n\n');
+      });
     }, 8000);
 
     req.on('close', () => {

@@ -1,8 +1,8 @@
 {
-  "name": "ticketforge-backend",
+  "name": "tixlo-backend",
   "version": "0.1.0",
   "private": true,
-  "description": "TicketForge API - ticketing + payments for college fests and small organizers",
+  "description": "Tixlo API - ticketing + payments for college fests and small organizers",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
