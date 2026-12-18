@@ -535,7 +535,10 @@ router.get('/e', async (_req: Request, res: Response, next: NextFunction) => {
     }
 
     const events = await prisma.event.findMany({
-      where: { status: 'live' },
+      where: {
+        status: 'live',
+        eventDate: { gte: new Date() },
+      },
       orderBy: { eventDate: 'asc' },
       take: 12,
       include: {

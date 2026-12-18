@@ -91,7 +91,11 @@ export function LandingPage() {
   useEffect(() => {
     api
       .listPublicEvents()
-      .then((res) => setLiveEvents(res.events || []))
+      .then((res) =>
+        setLiveEvents(
+          (res.events || []).filter((ev) => new Date(ev.eventDate).getTime() >= Date.now()),
+        ),
+      )
       .catch(() => {})
       .finally(() => setEventsLoading(false));
   }, []);
