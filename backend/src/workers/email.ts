@@ -13,6 +13,114 @@ function getFromAddress(): string {
   return sender.includes('<') ? sender : `"Tixlo" <${sender}>`;
 }
 
+function getRawSenderEmail(): string {
+  const raw = process.env.SMTP_FROM || process.env.SMTP_USER || 'tickets@tixlo.local';
+  const match = raw.match(/<([^>]+)>/);
+  return match ? match[1] : raw;
+}
+
+interface MailPayload {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  qrPngBuffer?: Buffer | null;
+  qrFilename?: string;
+}
+
+async function deliverMail(payload: MailPayload): Promise<{ deliveredVia: string; messageId?: string; previewUrl?: string | false }> {
+  const fromAddress = getFromAddress();
+
+  if (process.env.BREVO_API_KEY) {
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': process.env.BREVO_API_KEY,
+        'content-type': 'application/json',
+        accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender: { name: 'Tixlo', email: getRawSenderEmail() },
+        to: [{ email: payload.to }],
+        subject: payload.subject,
+        htmlContent: payload.html,
+        textContent: payload.text,
+        ...(payload.qrPngBuffer && payload.qrFilename
+          ? { attachment: [{ name: payload.qrFilename, content: payload.qrPngBuffer.toString('base64') }] }
+          : {}),
+      }),
+    });
+    if (!res.ok) {
+      throw new Error(`Brevo API ${res.status}: ${await res.text()}`);
+    }
+    const data = (await res.json()) as { messageId?: string };
+    return { deliveredVia: 'brevo-api', messageId: data.messageId };
+  }
+
+  if (process.env.RESEND_API_KEY) {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: process.env.SMTP_FROM ? fromAddress : 'Tixlo <onboarding@resend.dev>',
+        to: [payload.to],
+        subject: payload.subject,
+        html: payload.html,
+        text: payload.text,
+        ...(payload.qrPngBuffer && payload.qrFilename
+          ? {
+              attachments: [
+                {
+                  filename: payload.qrFilename,
+                  content: payload.qrPngBuffer.toString('base64'),
+                  content_id: 'tixlo-qr',
+                },
+              ],
+            }
+          : {}),
+      }),
+    });
+    if (!res.ok) {
+      throw new Error(`Resend API ${res.status}: ${await res.text()}`);
+    }
+    const data = (await res.json()) as { id?: string };
+    return { deliveredVia: 'resend-api', messageId: data.id };
+  }
+
+  const transporter = await getTransporter();
+  if (!transporter) {
+    return { deliveredVia: 'console' };
+  }
+
+  const info = await transporter.sendMail({
+    from: fromAddress,
+    to: payload.to,
+    subject: payload.subject,
+    text: payload.text,
+    html: payload.html,
+    ...(payload.qrPngBuffer && payload.qrFilename
+      ? {
+          attachments: [
+            {
+              filename: payload.qrFilename,
+              content: payload.qrPngBuffer,
+              cid: 'tixlo-qr',
+            },
+          ],
+        }
+      : {}),
+  });
+
+  return {
+    deliveredVia: 'smtp',
+    messageId: info.messageId,
+    previewUrl: nodemailer.getTestMessageUrl(info),
+  };
+}
+
 async function getTransporter(): Promise<Transporter | null> {
   if (cachedTransporter) return cachedTransporter;
 
@@ -52,15 +160,12 @@ export function startEmailWorker() {
     async (job: Job<TicketEmailJob | BroadcastEmailJob | WaitlistEmailJob>) => {
       if (job.name === 'send-waitlist') {
         const { to, buyerName, eventTitle, tierName, eventSlug } = job.data as WaitlistEmailJob;
-        const transporter = await getTransporter();
-        if (!transporter || !to.includes('@')) {
+        if (!to.includes('@')) {
           logger.info({ to, eventTitle, tierName, eventSlug }, '📧 [Console Waitlist Alert] Spot opened');
           return { deliveredVia: 'console' };
         }
-        const fromAddress = getFromAddress();
         const link = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/e/${eventSlug}?waitlist=true`;
-        await transporter.sendMail({
-          from: fromAddress,
+        return deliverMail({
           to,
           subject: `A spot opened for ${eventTitle} (${tierName})!`,
           text: `Hi ${buyerName},\n\nGood news! A ticket spot just opened up for ${eventTitle} — ${tierName}.\n\nBook now before it sells out: ${link}`,
@@ -73,19 +178,15 @@ export function startEmailWorker() {
             </div>
           `,
         });
-        return { deliveredVia: 'smtp', to };
       }
 
       if (job.name === 'send-broadcast') {
         const { to, buyerName, eventTitle, subject, message } = job.data as BroadcastEmailJob;
-        const transporter = await getTransporter();
-        if (!transporter || !to.includes('@')) {
+        if (!to.includes('@')) {
           logger.info({ to, eventTitle, subject }, '📧 [Console Broadcast] Event update');
           return { deliveredVia: 'console' };
         }
-        const fromAddress = getFromAddress();
-        await transporter.sendMail({
-          from: fromAddress,
+        return deliverMail({
           to,
           subject: `[${eventTitle}] ${subject}`,
           text: `Hi ${buyerName},\n\n${message}\n\n— ${eventTitle} Team via Tixlo`,
@@ -98,22 +199,18 @@ export function startEmailWorker() {
             </div>
           `,
         });
-        return { deliveredVia: 'smtp', to };
       }
 
       const { bookingId, buyerName, buyerContact, eventTitle, ticketName, quantity = 1, amount, qrPayload } =
         job.data as TicketEmailJob;
 
-      const transporter = await getTransporter();
-      if (!transporter || !buyerContact.includes('@')) {
+      if (!buyerContact.includes('@')) {
         logger.info(
           { bookingId, buyerContact, eventTitle, ticketName, quantity, amount, qrPayload },
           '📧 [Console Ticket Delivery] Ticket confirmed',
         );
         return { deliveredVia: 'console' };
       }
-
-      const fromAddress = getFromAddress();
 
       let qrPngBuffer: Buffer | null = null;
       try {
@@ -126,8 +223,7 @@ export function startEmailWorker() {
         qrPngBuffer = null;
       }
 
-      const info = await transporter.sendMail({
-        from: fromAddress,
+      const result = await deliverMail({
         to: buyerContact,
         subject: `Your Ticket for ${eventTitle} (${ticketName} x${quantity})`,
         text: `Hi ${buyerName},\n\nYour booking (${bookingId}) for ${eventTitle} - ${ticketName} (Quantity: ${quantity}, Total: ₹${amount}) is confirmed!\n\nOffline QR Token:\n${qrPayload}\n\nShow this QR at the gate.`,
@@ -153,33 +249,21 @@ export function startEmailWorker() {
             <p style="font-size:12px;color:#64748b;margin-top:16px;">Show your QR code or token at the event gate.</p>
           </div>
         `,
-        ...(qrPngBuffer
-          ? {
-              attachments: [
-                {
-                  filename: `ticket-${bookingId.slice(0, 8)}.png`,
-                  content: qrPngBuffer,
-                  cid: 'tixlo-qr',
-                },
-              ],
-            }
-          : {}),
+        qrPngBuffer,
+        qrFilename: `ticket-${bookingId.slice(0, 8)}.png`,
       });
 
-      const previewUrl = nodemailer.getTestMessageUrl(info);
       logger.info(
         {
           bookingId,
           to: buyerContact,
-          messageId: info.messageId,
-          accepted: info.accepted,
-          rejected: info.rejected,
-          response: info.response,
-          previewUrl,
+          deliveredVia: result.deliveredVia,
+          messageId: result.messageId,
+          previewUrl: result.previewUrl,
         },
         'Sent ticket confirmation email',
       );
-      return { deliveredVia: 'email', previewUrl };
+      return result;
     },
     {
       connection: redis,
