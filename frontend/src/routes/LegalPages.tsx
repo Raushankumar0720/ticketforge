@@ -108,8 +108,8 @@ export function ContactPage() {
           <div className="flex items-center gap-2 font-semibold text-slate-900">
             <Mail size={15} className="text-violet-600" /> Support Email
           </div>
-          <a href="mailto:raushan.singh.cg@gmail.com" className="inline-block text-xs font-medium text-violet-600 hover:underline">
-            raushan.singh.cg@gmail.com
+          <a href="mailto:team.coreops@gmail.com" className="inline-block text-xs font-medium text-violet-600 hover:underline">
+            team.coreops@gmail.com
           </a>
         </div>
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-1">
