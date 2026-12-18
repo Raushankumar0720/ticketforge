@@ -109,7 +109,7 @@ export function LandingPage() {
     ? user.role === 'volunteer'
       ? 'Open Gate Scanner'
       : 'Go to Dashboard'
-    : 'Create Event Free';
+    : 'Launch an event free';
 
   return (
     <motion.div
@@ -133,13 +133,13 @@ export function LandingPage() {
             </span>
 
             <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.08]">
-              Sell tickets online.{' '}
-              <span className="text-violet-600">Scan offline</span> at the gate.
+              Sell out faster.{' '}
+              <span className="text-violet-600">Scan offline.</span>
             </h1>
 
             <p className="text-base text-slate-600 leading-relaxed max-w-md">
-              Launch your ticket page in 60 seconds. Accept UPI &amp; cards via Razorpay and check in guests even
-              without internet.
+              Launch your event page in 60 seconds with zero-oversell checkout, instant QR tickets, and live gate
+              stats.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -165,6 +165,10 @@ export function LandingPage() {
                 </Link>
               )}
             </div>
+
+            <p className="text-xs font-medium text-slate-500">
+              ₹0 setup fee · Works on any phone · UPI &amp; card checkout via Razorpay
+            </p>
 
             <div className="grid grid-cols-3 gap-4 border-t border-slate-100 pt-5 max-w-md">
               <div>
