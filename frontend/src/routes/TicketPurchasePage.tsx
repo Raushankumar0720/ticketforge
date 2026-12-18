@@ -6,7 +6,7 @@ import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { ApiError, api } from '../services/api';
 import { FieldErrors, validateBooking } from '../utils/validation';
-import { downloadTicketPng } from '../utils/ticketPng';
+import { downloadTicketPdf, downloadTicketPng } from '../utils/ticketPng';
 
 declare global {
   interface Window {
@@ -633,7 +633,22 @@ export function TicketPurchasePage() {
                       }).then(() => toast.success('Ticket PNG saved!'));
                     }}
                   >
-                    <Download size={14} /> Save Ticket PNG
+                    <Download size={14} /> Save PNG
+                  </button>
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                    onClick={() => {
+                      downloadTicketPdf({
+                        bookingId: result.booking.id,
+                        eventTitle: event.title,
+                        tierName: selectedTier?.name || 'Ticket',
+                        buyerName,
+                        qrPayload: result.booking.qrPayload,
+                      }).then(() => toast.success('Ticket PDF saved!'));
+                    }}
+                  >
+                    <Download size={14} /> Save PDF
                   </button>
                   <a
                     href={(() => {

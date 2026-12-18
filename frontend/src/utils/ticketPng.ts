@@ -1,12 +1,14 @@
 import QRCode from 'qrcode';
 
-export async function downloadTicketPng(params: {
+interface TicketPassParams {
   bookingId: string;
   eventTitle: string;
   tierName: string;
   buyerName: string;
   qrPayload: string;
-}) {
+}
+
+async function renderTicketCanvas(params: TicketPassParams): Promise<HTMLCanvasElement | null> {
   const qrDataUrl = await QRCode.toDataURL(params.qrPayload, {
     width: 260,
     margin: 2,
@@ -17,7 +19,7 @@ export async function downloadTicketPng(params: {
   canvas.width = 440;
   canvas.height = 560;
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx) return null;
 
   // Background card
   ctx.fillStyle = '#0f172a';
@@ -62,10 +64,70 @@ export async function downloadTicketPng(params: {
   ctx.font = 'bold 13px sans-serif';
   ctx.fillText('Offline-Verifiable Gate Ticket', 28, 512);
 
+  return canvas;
+}
+
+export async function downloadTicketPng(params: TicketPassParams) {
+  const canvas = await renderTicketCanvas(params);
+  if (!canvas) return;
   const link = document.createElement('a');
   link.download = `ticket-${params.bookingId.slice(0, 8)}.png`;
   link.href = canvas.toDataURL('image/png');
   link.click();
+}
+
+export async function downloadTicketPdf(params: TicketPassParams) {
+  const canvas = await renderTicketCanvas(params);
+  if (!canvas) return;
+
+  const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.95);
+  const b64 = jpegDataUrl.split(',')[1];
+  const binStr = atob(b64);
+  const imgBytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i += 1) imgBytes[i] = binStr.charCodeAt(i);
+
+  const w = canvas.width;
+  const h = canvas.height;
+  const enc = new TextEncoder();
+  const chunks: Uint8Array[] = [];
+  const offsets: number[] = [];
+  let len = 0;
+  const push = (s: string) => {
+    const b = enc.encode(s);
+    chunks.push(b);
+    len += b.length;
+  };
+
+  push('%PDF-1.4\n');
+  offsets[1] = len;
+  push('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  offsets[2] = len;
+  push('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+  offsets[3] = len;
+  push(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+  offsets[4] = len;
+  push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+  chunks.push(imgBytes);
+  len += imgBytes.length;
+  push('\nendstream\nendobj\n');
+  const contentStream = `q ${w} 0 0 ${h} 0 0 cm /Im0 Do Q`;
+  offsets[5] = len;
+  push(`5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}\nendstream\nendobj\n`);
+
+  const xrefPos = len;
+  push('xref\n0 6\n0000000000 65535 f \n');
+  for (let i = 1; i <= 5; i += 1) {
+    push(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+  }
+  push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+
+  const blob = new Blob(chunks as BlobPart[], { type: 'application/pdf' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.download = `ticket-${params.bookingId.slice(0, 8)}.pdf`;
+  link.href = url;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export async function downloadEventPosterPng(params: {

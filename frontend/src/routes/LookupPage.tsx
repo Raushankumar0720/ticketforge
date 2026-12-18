@@ -3,7 +3,7 @@ import { Check, Copy, Download, RotateCcw, Search, Send } from 'lucide-react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { api } from '../services/api';
-import { downloadTicketPng } from '../utils/ticketPng';
+import { downloadTicketPdf, downloadTicketPng } from '../utils/ticketPng';
 
 export function LookupPage() {
   const [contact, setContact] = useState('');
@@ -277,7 +277,22 @@ export function LookupPage() {
                       }).then(() => toast.success('Ticket PNG saved!'))
                     }
                   >
-                    <Download size={12} /> Save PNG
+                    <Download size={12} /> PNG
+                  </button>
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white hover:bg-slate-800"
+                    onClick={() =>
+                      downloadTicketPdf({
+                        bookingId: b.id,
+                        eventTitle: b.ticketType?.event?.title || 'TicketForge Event',
+                        tierName: b.ticketType?.name || 'Pass',
+                        buyerName: b.buyerName,
+                        qrPayload: b.qrPayload,
+                      }).then(() => toast.success('Ticket PDF saved!'))
+                    }
+                  >
+                    <Download size={12} /> PDF
                   </button>
                   <button
                     type="button"

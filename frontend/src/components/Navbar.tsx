@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Ticket, LogOut, ShieldCheck, LayoutDashboard, PlusCircle, Search, X, Menu } from 'lucide-react';
+import { Ticket, LogOut, ShieldCheck, LayoutDashboard, PlusCircle, Search, X, Menu, Calendar } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { toast } from 'sonner';
 import { clearAuth, getStoredUser } from '../services/api';
@@ -66,6 +66,18 @@ export function Navbar() {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-2">
+            <Link
+              to="/#events"
+              className={navLinkClass('/#events')}
+              onClick={(e) => {
+                if (pathname === '/') {
+                  e.preventDefault();
+                  document.getElementById('events')?.scrollIntoView({ behavior: 'smooth' });
+                }
+              }}
+            >
+              <Calendar size={15} /> Browse Events
+            </Link>
             <Link
               to="/lookup"
               className={navLinkClass('/lookup')}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowDown,
   ArrowRight,
@@ -51,6 +51,7 @@ const FAQS = [
 
 export function LandingPage() {
   const user = getStoredUser();
+  const { hash } = useLocation();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [liveEvents, setLiveEvents] = useState<
     Array<{
@@ -72,6 +73,14 @@ export function LandingPage() {
       .then((res) => setLiveEvents(res.events || []))
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (hash === '#events') {
+      setTimeout(() => {
+        document.getElementById('events')?.scrollIntoView({ behavior: 'smooth' });
+      }, 120);
+    }
+  }, [hash, liveEvents.length]);
 
   const primaryHref = user ? (user.role === 'volunteer' ? '/gate' : '/dashboard') : '/auth';
   const primaryLabel = user
@@ -154,6 +163,14 @@ export function LandingPage() {
           {/* Right: Visual 3-Step Flow */}
           <div className="lg:col-span-6">
             <div className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-slate-50/80 p-4 sm:p-5 shadow-xl shadow-slate-200/50">
+              <div className="flex items-center justify-between mb-3 px-0.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Live Fest Workflow
+                </span>
+                <span className="rounded-md bg-slate-200/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                  Sample Preview
+                </span>
+              </div>
               <div className="rounded-xl border border-slate-200 bg-white p-3.5 flex items-center justify-between">
                 <div>
                   <div className="text-[11px] font-bold uppercase tracking-wider text-violet-600">
@@ -208,7 +225,7 @@ export function LandingPage() {
 
       {/* Live Upcoming Events Directory */}
       {liveEvents.length > 0 && (
-        <section className="space-y-4">
+        <section id="events" className="space-y-4 scroll-mt-20">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-xl font-extrabold text-slate-900">Upcoming Live Events</h2>
