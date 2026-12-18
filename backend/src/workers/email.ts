@@ -7,6 +7,12 @@ import { logger } from '../config/logger';
 
 let cachedTransporter: Transporter | null = null;
 
+function getFromAddress(): string {
+  const sender = process.env.SMTP_FROM || process.env.SMTP_USER;
+  if (!sender) return '"Tixlo" <tickets@tixlo.local>';
+  return sender.includes('<') ? sender : `"Tixlo" <${sender}>`;
+}
+
 async function getTransporter(): Promise<Transporter | null> {
   if (cachedTransporter) return cachedTransporter;
 
@@ -51,9 +57,7 @@ export function startEmailWorker() {
           logger.info({ to, eventTitle, tierName, eventSlug }, '📧 [Console Waitlist Alert] Spot opened');
           return { deliveredVia: 'console' };
         }
-        const fromAddress = process.env.SMTP_USER
-          ? `"Tixlo" <${process.env.SMTP_USER}>`
-          : '"Tixlo" <tickets@tixlo.local>';
+        const fromAddress = getFromAddress();
         const link = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/e/${eventSlug}?waitlist=true`;
         await transporter.sendMail({
           from: fromAddress,
@@ -79,9 +83,7 @@ export function startEmailWorker() {
           logger.info({ to, eventTitle, subject }, '📧 [Console Broadcast] Event update');
           return { deliveredVia: 'console' };
         }
-        const fromAddress = process.env.SMTP_USER
-          ? `"Tixlo" <${process.env.SMTP_USER}>`
-          : '"Tixlo" <tickets@tixlo.local>';
+        const fromAddress = getFromAddress();
         await transporter.sendMail({
           from: fromAddress,
           to,
@@ -111,9 +113,7 @@ export function startEmailWorker() {
         return { deliveredVia: 'console' };
       }
 
-      const fromAddress = process.env.SMTP_USER
-        ? `"Tixlo" <${process.env.SMTP_USER}>`
-        : '"Tixlo" <tickets@tixlo.local>';
+      const fromAddress = getFromAddress();
 
       let qrPngBuffer: Buffer | null = null;
       try {
