@@ -37,15 +37,35 @@ const BENEFITS = [
 const FAQS = [
   {
     q: 'What if venue Wi-Fi drops at the gate?',
-    a: 'Volunteers cache the ticket list once before doors open. QR scanning keeps working offline.',
+    a: 'Volunteers cache the ticket list in IndexedDB once before doors open. QR scanning keeps working completely offline and syncs automatically later.',
   },
   {
     q: 'Can someone reuse a screenshot of a QR code?',
-    a: 'No. The first scan admits the guest; every repeat scan flashes a red DUPLICATE alert.',
+    a: 'No. Every pass uses an HMAC-SHA256 signed token. The first scan admits the guest; every repeat scan flashes a red DUPLICATE alert.',
   },
   {
     q: 'Does it cost anything to set up?',
-    a: '₹0 setup and ₹0 for free events. Paid tickets only carry standard Razorpay gateway fees.',
+    a: '₹0 setup and ₹0 for free events. Paid tickets only carry standard Razorpay gateway fees (typically ~2% + GST).',
+  },
+  {
+    q: 'What happens if two buyers click checkout on the last ticket?',
+    a: 'PostgreSQL row-level locks reserve inventory atomically and hold the ticket for 10 minutes while payment completes—preventing overselling.',
+  },
+  {
+    q: 'How do attendees receive their QR tickets?',
+    a: 'Passes appear immediately after payment with 1-click Save PNG and Save PDF buttons, arrive via email with an inline QR image, and can be recovered anytime on /lookup.',
+  },
+  {
+    q: 'Do buyers need to create an account or password?',
+    a: 'No. Guests book in seconds using only their Name and Email or Phone Number.',
+  },
+  {
+    q: 'Can tickets be transferred or refunded?',
+    a: 'Yes. On /lookup, attendees can transfer a pass to a friend (which invalidates the old QR immediately) or submit a refund request for organizer approval.',
+  },
+  {
+    q: 'How do organizer payouts & RBI KYC compliance work?',
+    a: 'Ticket collections route through verified College Activity Funds, Registered Societies, or Official Vendor Accounts—never personal savings or UPI accounts.',
   },
 ];
 
